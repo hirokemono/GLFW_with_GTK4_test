@@ -67,8 +67,6 @@ static void ICB_radius_CB(GtkWidget *entry, gpointer data)
 
 GtkWidget * make_axis_menu_box(struct kemoviewer_gl_type *kemo_gl,
                                GtkWidget *window){
-	int index = 0;
-	
 	GtkWidget *switch_axis = gtk_switch_new();
 	if(kemoview_get_object_property_flags(kemo_gl->kemoview_data,
                                           AXIS_TOGGLE) == 0){

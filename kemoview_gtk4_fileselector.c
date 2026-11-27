@@ -9,7 +9,6 @@
  ***********************************************************************/
 
 #include "kemoview_gtk4_fileselector.h"
-#include "kemoview_gtk4_main_menu.h"
 
 /*
    Constract input windows

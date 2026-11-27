@@ -20,7 +20,6 @@
 
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
-#include "kemoview_gtk4_PSF_window.h"
 #include "kemoview_gtk4_views.h"
 
 /*  prototypes */

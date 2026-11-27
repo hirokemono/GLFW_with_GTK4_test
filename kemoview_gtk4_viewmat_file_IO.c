@@ -78,7 +78,7 @@ static void load_viewmatrix_CB(GtkButton *button, gpointer user_data){
 };
 
 static void save_viewmatrix_CB(GtkButton *button, gpointer user_data){
-    GtkWindow *window = GTK_WINDOW(g_object_get_data(G_OBJECT(user_data), "parent"));
+    GtkWidget *window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parent"));
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
     
@@ -89,7 +89,7 @@ static void save_viewmatrix_CB(GtkButton *button, gpointer user_data){
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
-    gtk_file_dialog_save(dialog, window, cancellable,
+    gtk_file_dialog_save(dialog, GTK_WINDOW(window), cancellable,
                          kemoview_save_viewmat_CB, G_OBJECT(entry_buf));
     g_object_unref(filter);
     g_object_unref(cancellable);

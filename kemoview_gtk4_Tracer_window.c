@@ -28,7 +28,7 @@ static void close_tracer_CB(GtkButton *button, gpointer user_data){
 static void tracer_field_select_CB(GtkDropDown *dropdown,
                                    GParamSpec *pspec,
                                    gpointer user_data){
-    GtkWidget *itemTEvo = GTK_WIDGET(user_data);
+//    GtkWidget *itemTEvo = GTK_WIDGET(user_data);
     struct tracer_gtk_window_view *tracer_win_vws
             = (struct tracer_gtk_window_view *) g_object_get_data(G_OBJECT(user_data), "tracerWinView");
     struct kemoviewer_gl_type *kemo_gl

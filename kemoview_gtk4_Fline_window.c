@@ -29,7 +29,7 @@ static void close_fline_CB(GtkButton *button, gpointer user_data){
 static void fline_field_select_CB(GtkDropDown *dropdown,
                                   GParamSpec *pspec,
                                   gpointer user_data){
-    GtkWidget *itemTEvo = GTK_WIDGET(user_data);
+//    GtkWidget *itemTEvo = GTK_WIDGET(user_data);
     struct fline_gtk_window_view *fline_win_vws
             = (struct fline_gtk_window_view *) g_object_get_data(G_OBJECT(user_data), "flineWinView");
     struct kemoviewer_gl_type *kemo_gl

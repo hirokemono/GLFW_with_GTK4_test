@@ -10,29 +10,28 @@
 
 #include "kemoview_gtk4_menu_button.h"
 
+/*
 static void prefWindowclose_CB(GtkWidget *widget, gpointer user_data)
 {
-    GtkWidget *pref_window = GTK_WINDOW(widget);
-    //    gtk_widget_set_sensitive(menu_item, TRUE);
+//    GtkWidget *pref_window = widget;
+//    gtk_widget_set_sensitive(menu_item, TRUE);
     printf("Close preference\n");
 //    gtk_window_destroy(GTK_WINDOW(pref_window));
 };
 
 static void prefWindowfocus_CB(GtkWidget *widget, gpointer user_data){
-    GtkWidget *pref_window = GTK_WINDOW(widget);
+    GtkWidget *pref_window = widget;
     if (gtk_window_is_active(GTK_WINDOW(pref_window))) {
         glfwMakeContextCurrent(NULL);
         g_print("preference window gets active focus.\n");
     } else {
-/*
-        draw_full_gl(kemo_gl);
-        glfwMakeContextCurrent(glfw_win);
-*/
+//        draw_full_gl(kemo_gl);
+//        glfwMakeContextCurrent(glfw_win);
         g_print("preference window lost active focus.\n");
     }
     return;
 }
-
+*/
 static void preference_CB(GSimpleAction *simple,
                           GVariant      *parameter,
                           gpointer       user_data){
@@ -45,7 +44,7 @@ static void preference_CB(GSimpleAction *simple,
     init_preference_window(kemo_gl, pref_vws, main_window);
 //    gtk_widget_set_sensitive(main_window, FALSE);
 }
-
+/*
 static void new_callback (GSimpleAction *simple,
                           GVariant      *parameter,
                           gpointer       user_data){
@@ -58,17 +57,7 @@ static void quit_callback (GSimpleAction *simple,
     GApplication *application = user_data;
     g_application_quit (application);
 }
-
-static void startup(GApplication *app,
-                    gpointer      user_data){
-  GSimpleAction *new_action = g_simple_action_new ("new", NULL);
-  g_signal_connect (new_action, "activate", G_CALLBACK (new_callback), app);
-  g_action_map_add_action (G_ACTION_MAP (app), G_ACTION (new_action));
-
-  GSimpleAction *quit_action = g_simple_action_new ("quit", NULL);
-  g_signal_connect (quit_action, "activate", G_CALLBACK (quit_callback), app);
-  g_action_map_add_action (G_ACTION_MAP (app), G_ACTION (quit_action));
-}
+*/
 
 GtkWidget *make_gtk_menu_button(struct kemoviewer_gl_type *kemo_gl,
                                 GtkWidget *main_window,

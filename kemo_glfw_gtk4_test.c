@@ -38,8 +38,8 @@ GtkWidget *gtk_win;
 struct kemoviewer_gtk_views *mbot;
 
 static void mainloop_4_glfw(){
-    int icou = 0;
-    int jcou = 0;
+//    int icou = 0;
+//    int jcou = 0;
 	/* Loop until the user closes the window */
 	while (!glfwWindowShouldClose(glfw_win)){
 		glfwWindowShouldClose(glfw_win);
@@ -47,7 +47,7 @@ static void mainloop_4_glfw(){
 		if(glfwGetWindowAttrib(glfw_win, GLFW_FOCUSED) != 0){
             glfwMakeContextCurrent(glfw_win);
             glfwPollEvents();
-            icou++;
+//            icou++;
         }
 		
         if(iflag_msg_fade == 1){
@@ -87,7 +87,7 @@ static void mainloop_4_glfw(){
 //            gtk_window_set_modal(gtk_win, TRUE);
 //            gtk_window_present(gtk_win);
             while (g_main_context_pending(NULL)) g_main_context_iteration(NULL, TRUE);
-            jcou++;
+//            jcou++;
         };
 //        if(icou%1000==0 || jcou%1000==0) printf("GLFW count: %d, GTK count: %d\n", icou, jcou);
 	};
@@ -189,7 +189,7 @@ static void kemoview_activate(GApplication *app, gpointer user_data)
 {
     mbot = alloc_kemoviewer_gtk_views(single_kemoview);
     
-    gtk_win = gtk_application_window_new(app);
+    gtk_win = gtk_application_window_new(GTK_APPLICATION(app));
     g_signal_connect(G_OBJECT(gtk_win), "destroy",
                      G_CALLBACK(gtkWindowclose_CB), NULL);
     g_signal_connect(G_OBJECT(gtk_win), "notify::is-active", 
@@ -297,7 +297,7 @@ int draw_mesh_kemo(int argc, char *argv[]) {
     app = gtk_application_new("com.example.KemoViewTest", 
                               G_APPLICATION_DEFAULT_FLAGS);
 	g_signal_connect(G_OBJECT(app), "activate", G_CALLBACK(kemoview_activate), NULL);
-    int status = g_application_run(G_APPLICATION(app), argc, argv);
+    g_application_run(G_APPLICATION(app), argc, argv);
 	glfwTerminate();
     
     g_object_unref(app);

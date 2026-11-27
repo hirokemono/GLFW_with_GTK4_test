@@ -112,9 +112,9 @@ void set_tracer_menu_parameters(struct kemoviewer_gl_type *kemo_gl,
     set_tracer_vec_increment_menu(kemo_gl, tracer_gmenu->tracer_increment_vws);
     
     set_gtk4_fline_surf_color_sel(kemo_gl, tracer_gmenu->id_tracer_mode,
-                                  tracer_gmenu->tracer_color_vws);
+                                  tracer_gmenu->tracer_sf_color_vws);
     reset_colormap_menu_views(kemo_gl, tracer_gmenu->id_tracer_mode, 
-                              tracer_gmenu->tracer_sf_color_vws);
+                              tracer_gmenu->tracer_color_vws);
     set_gtk4_surf_range_values(kemo_gl, tracer_gmenu->id_tracer_mode, 
                                tracer_gmenu->tracer_range_vws);
     return;

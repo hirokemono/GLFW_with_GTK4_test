@@ -11,14 +11,13 @@
 #include "kemoview_gtk4_main_menu.h"
 
 
-static void open_file_CB(GtkButton *button, gpointer *user_data){
+static void open_file_CB(GtkButton *button, gpointer user_data){
     GtkEntryBuffer *entry_buf = GTK_ENTRY_BUFFER(user_data);
     GtkWidget *main_window = GTK_WIDGET(g_object_get_data(user_data, "window"));
-    struct kemoviewer_gl_type *kemo_gl
-            = (struct kemoviewer_gl_type *) g_object_get_data(user_data, "kemoview_gl");
     
     GtkEntryBuffer *full_path_buf = gtk_entry_buffer_new("", -1);
-    kemoview_gtk4_read_file_select(button, main_window, entry_buf, full_path_buf);
+    kemoview_gtk4_read_file_select(button, GTK_WINDOW(main_window),
+                                   entry_buf, full_path_buf);
     return;
 }
 
