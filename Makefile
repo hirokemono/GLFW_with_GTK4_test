@@ -58,7 +58,6 @@ kemoview_gtk4_colormode_menu.c        \
 kemoview_gtk4_image_format_selector.c \
 kemoview_gtk4_rotation_menu.c         \
 kemoview_gtk4_rotation_expander.c     \
-kemoview_gtk4_fileselector.c          \
 kemoview_gtk4_rotation_view.c         \
 kemoview_gtk4_stereo_view.c           \
 kemoview_gtk4_colormap_file_IO.c      \
@@ -111,6 +110,8 @@ kemoview_gtk4_preference_menu.c       \
 kemoview_gtk4_pref_window.c           \
 kemoview_gtk4_menu_button.c           \
 kemoview_gtk4_axis_menu.c             \
+kemoview_gtk4_views.c                 \
+kemoview_gtk4_fileselector.c          \
 kemoview_gtk4_main_menu.c             \
 kemo_glfw_gtk4_test.c
 

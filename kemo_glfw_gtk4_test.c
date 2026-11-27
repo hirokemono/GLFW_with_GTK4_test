@@ -35,7 +35,7 @@ double fast_draw_start;
 
 GtkWidget *gtk_win;
 
-struct main_buttons *mbot;
+struct kemoviewer_gtk_views *mbot;
 
 static void mainloop_4_glfw(){
     int icou = 0;
@@ -187,7 +187,7 @@ void frameBufferSizeCB(GLFWwindow *window, int nx_buf, int ny_buf){
 /* Main GTK window */
 static void kemoview_activate(GApplication *app, gpointer user_data)
 {
-    mbot = init_main_buttons(single_kemoview);
+    mbot = alloc_kemoviewer_gtk_views(single_kemoview);
     
     gtk_win = gtk_application_window_new(app);
     g_signal_connect(G_OBJECT(gtk_win), "destroy",

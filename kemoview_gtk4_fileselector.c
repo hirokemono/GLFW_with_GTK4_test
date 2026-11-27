@@ -17,7 +17,7 @@
 
 void open_window_for_opened_file(int iflag_datatype,
                                  struct kemoviewer_gl_type *kemo_gl,
-                                 struct main_buttons *mbot,
+                                 struct kemoviewer_gtk_views *mbot,
                                  GtkWidget *main_window){
     init_psf_window(kemo_gl, mbot->psf_win_vws,
                     main_window, mbot->itemTEvo);
@@ -46,7 +46,7 @@ void open_window_for_opened_file(int iflag_datatype,
 
 int open_kemoviewer_file_glfw(struct kemoviewer_gl_type *kemo_gl,
                               struct kv_string *filename,
-                              struct main_buttons *mbot,
+                              struct kemoviewer_gtk_views *mbot,
                               GtkWidget *main_window){
     struct kv_string *file_prefix = kemoview_alloc_kvstring();
     struct kv_string *stripped_ext = kemoview_alloc_kvstring();
@@ -125,7 +125,8 @@ static void kemoview_file_open_CB(GObject *source,
     GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(data), "window"));
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(data), "kemoview_gl");
-    struct main_buttons *mbot = (struct main_buttons *) g_object_get_data(G_OBJECT(data), "buttons");
+    struct kemoviewer_gtk_views *mbot
+            = (struct kemoviewer_gtk_views *) g_object_get_data(G_OBJECT(data), "buttons");
     
     GFile *file = gfile_from_kemoview_open_dialog(GTK_FILE_DIALOG (source), result);
     

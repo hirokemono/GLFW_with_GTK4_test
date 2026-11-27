@@ -19,9 +19,9 @@
 #include "kemoviewer_gl.h"
 #include "m_kemoviewer_data.h"
 
+#include "view_modifier_glfw.h"
+
 #include "calypso_GTK4.h"
-// #include "tree_views_4_fixed_lists_GTK.h"
-// #include "tree_view_viewer_colormap.h"
 #include "kemoview_gtk4_fileselector.h"
 #include "kemoview_gtk4_evolution_menu.h"
 #include "kemoview_gtk4_rotation_menu.h"
@@ -39,42 +39,16 @@
 #include "kemoview_gtk4_Fline_window.h"
 #include "kemoview_gtk4_Tracer_window.h"
 #include "kemoview_gtk4_Mesh_window.h"
-
-#include "view_modifier_glfw.h"
-
-
-struct main_buttons{
-    int id_current[1];
-    struct psf_gtk_window_view    *psf_win_vws;
-    struct fline_gtk_window_view  *fline_win_vws;
-    struct tracer_gtk_window_view *tracer_win_vws;
-    struct mesh_gtk_window_view   *mesh_win_vws;
-    
-    GtkWidget *itemTEvo;
-    struct evolution_gtk_menu *evo_gmenu;
-    
-    GtkWidget *expander_view;
-    struct view_widgets *view_menu;
-    
-    struct preference_view *pref_vws;
-    
-    struct rotation_gtk_menu *rot_gmenu;
-    
-    GtkWidget *expander_quilt;
-    struct quilt_gtk_menu *quilt_gmenu;
-};
+#include "kemoview_gtk4_views.h"
 
 
 /*  prototypes */
-struct main_buttons * init_main_buttons(struct kemoviewer_type *kemoviewer_data);
-void dealloc_main_buttons(struct main_buttons *mbot);
-
 int open_kemoviewer_file_glfw(struct kemoviewer_gl_type *kemo_gl,
                               struct kv_string *filename, 
-                              struct main_buttons *mbot,
+                              struct kemoviewer_gtk_views *mbot,
                               GtkWidget *main_window);
 
-GtkWidget * make_gtk4_main_menu_box(struct main_buttons *mbot,
+GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
                                     GtkWidget *quitButton, GtkWidget *main_window,
                                     struct kemoviewer_gl_type *kemo_gl);
 

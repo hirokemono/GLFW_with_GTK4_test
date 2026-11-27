@@ -22,12 +22,13 @@
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_PSF_window.h"
 #include "kemoview_gtk4_main_menu.h"
+#include "kemoview_gtk4_views.h"
 
 /*  prototypes */
 /* Routines for inout from console */
 void open_window_for_opened_file(int iflag_datatype,
                                  struct kemoviewer_gl_type *kemo_gl,
-                                 struct main_buttons *mbot,
+                                 struct kemoviewer_gtk_views *mbot,
                                  GtkWidget *main_window);
 
 

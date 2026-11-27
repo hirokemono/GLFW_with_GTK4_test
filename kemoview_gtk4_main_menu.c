@@ -11,41 +11,6 @@
 #include "kemoview_gtk4_main_menu.h"
 
 
-struct main_buttons * init_main_buttons(struct kemoviewer_type *kemoviewer_data){
-	struct main_buttons *mbot = (struct main_buttons *) malloc(sizeof(struct main_buttons));
-    if (mbot == NULL) {
-        printf("malloc error for main_buttons\n");
-        exit(0);
-    }
-
-    mbot->psf_win_vws =    alloc_psf_gtk_window_view();
-    mbot->fline_win_vws =  alloc_fline_gtk_window_view();
-    mbot->tracer_win_vws = alloc_tracer_gtk_window_view();
-    mbot->mesh_win_vws =   alloc_mesh_window_view();
-    
-    mbot->evo_gmenu = init_evoluaiton_menu_box(kemoviewer_data);
-    mbot->view_menu = init_viewmat_widgets();
-    mbot->rot_gmenu =   init_rotation_menu_box();
-    mbot->quilt_gmenu = init_quilt_menu_box();
-    mbot->pref_vws =    init_preference_view(kemoviewer_data);
-	return mbot;
-};
-
-void dealloc_main_buttons(struct main_buttons *mbot){
-    dealloc_psf_gtk_window(mbot->psf_win_vws);
-    dealloc_fline_gtk_window(mbot->fline_win_vws);
-    dealloc_tracer_gtk_window(mbot->tracer_win_vws);
-    dealloc_mesh_window_view(mbot->mesh_win_vws);
-    
-    free(mbot->evo_gmenu);
-    dealloc_preference_view(mbot->pref_vws);
-    free(mbot->rot_gmenu);
-    dealloc_viewmat_widgets(mbot->view_menu);
-    
-    free(mbot);
-    return;
-};
-
 static void open_file_CB(GtkButton *button, gpointer *user_data){
     GtkEntryBuffer *entry_buf = GTK_ENTRY_BUFFER(user_data);
     GtkWidget *main_window = GTK_WIDGET(g_object_get_data(user_data, "window"));
@@ -100,7 +65,7 @@ static void image_save_CB(GtkButton *button, gpointer user_data){
 
 static GtkWidget * make_gtk4_open_file_box(struct kemoviewer_gl_type *kemo_gl,
                                            GtkWidget *main_window,
-                                           struct main_buttons *mbot){
+                                           struct kemoviewer_gtk_views *mbot){
     printf("main_window aho %p\n", main_window);
     GtkWidget *hbox_open;
     
@@ -151,7 +116,7 @@ static GtkWidget * make_gtk4_save_file_box(GtkWidget *quitButton,
     return savebox;
 };
 
-GtkWidget * make_gtk4_main_menu_box(struct main_buttons *mbot, 
+GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot, 
                                     GtkWidget *quitButton, GtkWidget *main_window,
                                     struct kemoviewer_gl_type *kemo_gl){
     GtkWidget *vbox_menu;
