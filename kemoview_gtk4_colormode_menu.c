@@ -98,7 +98,7 @@ static void selected_colormode_CB(GtkDropDown *dropdown,
     
     kemoview_set_colormap_param(*iflag_current_model, ISET_COLORMAP,
                                 index_mode, kemo_gl->kemoview_data);
-    gtk_widget_queue_draw(colormap_area);
+    gtk_widget_queue_draw(GTK_WIDGET(colormap_area));
     draw_full_gl(kemo_gl);
 }
 
@@ -117,7 +117,7 @@ struct colormode_menu * make_gtk4_colormode_menu_box(struct kemoviewer_gl_type *
     
     g_signal_connect(cmode_vws->viewmode_button, "notify::selected-item", 
                      G_CALLBACK(selected_colormode_CB), G_OBJECT(entry_buf));
-    init_colormode_dropdown(kemo_gl, *iflag_current_model, cmode_vws->viewmode_button);
+    init_colormode_dropdown(kemo_gl, *iflag_current_model, cmode_vws);
     
     cmode_vws->hbox_colormode = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     gtk_box_append(GTK_BOX(cmode_vws->hbox_colormode), gtk_label_new("View type: "));

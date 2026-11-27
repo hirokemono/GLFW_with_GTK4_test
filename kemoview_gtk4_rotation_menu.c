@@ -58,8 +58,6 @@ static void selected_rot_axis_CB(GtkDropDown *dropdown,
                                  gpointer user_data){
     struct rotation_gtk_menu *rot_gmenu
             = (struct rotation_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "rotation_menu");
-    struct kemoviewer_gl_type *kemo_gl
-            = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
 /* The dropdown model returns a GtkStringObject when created from strings */
     GtkStringObject *selected_item = GTK_STRING_OBJECT(gtk_drop_down_get_selected_item(dropdown));
     
@@ -102,8 +100,6 @@ static void rotation_increment_CB(GtkWidget *entry, gpointer user_data)
 }
 
 GtkWidget * init_rotation_increment_hbox(struct rotation_gtk_menu *rot_gmenu){
-    GtkWidget *expander_rot;
-    
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "rotation_menu", (gpointer) rot_gmenu);
     

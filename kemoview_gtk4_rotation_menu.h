@@ -17,7 +17,7 @@
 #include "kemoviewer.h"
 #include "kemoviewer_gl.h"
 #include "m_kemoviewer_data.h"
-#include "kemoview_gtk4_fileselector.h"
+// #include "kemoview_gtk4_fileselector.h"
 #include "kemoview_gtk4_routines.h"
 
 #include "view_modifier_glfw.h"

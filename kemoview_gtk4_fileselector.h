@@ -21,7 +21,6 @@
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_PSF_window.h"
-#include "kemoview_gtk4_main_menu.h"
 #include "kemoview_gtk4_views.h"
 
 /*  prototypes */
@@ -36,6 +35,6 @@ void kemoview_gtk4_read_file_select(GtkButton *button, GtkWindow *window,
                                     GtkEntryBuffer *entry_buf,
                                     GtkEntryBuffer *full_path_buf);
 void kemoview_gtk4_save_image_select(struct kemoviewer_gl_type *kemo_gl, 
-                                     GtkWindow *window);
+                                     GtkWidget *window);
 
 #endif /* KEMOVIEW_GTK4_FILESELECTOR_ */

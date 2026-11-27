@@ -85,7 +85,7 @@ static void load_colormap_CB(GtkButton *button, gpointer user_data){
     struct kemo_real2_columnview *colormap_vws
             = (struct kemo_real2_columnview *) g_object_get_data(G_OBJECT(user_data), "color_map");
     struct kemo_real2_columnview *opacitymap_vws
-            = (struct psf_vector_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "vector_view");
+            = (struct kemo_real2_columnview *) g_object_get_data(G_OBJECT(user_data), "vector_view");
     GtkDrawingArea *colormap_area = GTK_DRAWING_AREA(g_object_get_data(G_OBJECT(user_data), 
                                                                        "cbar_area"));
     

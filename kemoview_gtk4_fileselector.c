@@ -183,7 +183,7 @@ static void kemoview_save_image_CB(GObject *source,
 };
 
 void kemoview_gtk4_save_image_select(struct kemoviewer_gl_type *kemo_gl, 
-                                     GtkWindow *window){
+                                     GtkWidget *window){
 	GtkFileDialog *dialog = gtk_file_dialog_new();
     GtkFileFilter *filter = gtk_file_filter_new();
     GCancellable *cancellable = g_cancellable_new();
@@ -191,7 +191,8 @@ void kemoview_gtk4_save_image_select(struct kemoviewer_gl_type *kemo_gl,
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
-    gtk_file_dialog_save(dialog, window, cancellable, kemoview_save_image_CB, entry_buf);
+    gtk_file_dialog_save(dialog, GTK_WINDOW(window), cancellable, 
+                         kemoview_save_image_CB, entry_buf);
     g_object_unref(filter);
     g_object_unref(cancellable);
 	return;

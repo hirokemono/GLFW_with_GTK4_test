@@ -24,7 +24,7 @@ static void close_psf_CB(GtkButton *button, gpointer user_data){
     set_GLFW_viewtype_mode(VIEW_3D);
     kemoview_set_viewtype(VIEW_3D, kemo_gl->kemoview_data);
 	
-    init_psf_window(kemo_gl, psf_win_vws->psf_gmenu, main_window, itemTEvo);
+    init_psf_window(kemo_gl, psf_win_vws, main_window, itemTEvo);
     activate_evolution_menu(kemo_gl->kemoview_data, itemTEvo);
     gtk_widget_queue_draw(psf_win_vws->psfWin);
     draw_full_gl(kemo_gl);
@@ -34,8 +34,8 @@ static void close_psf_CB(GtkButton *button, gpointer user_data){
 static void current_psf_select_CB(GtkDropDown *dropdown,
                                   GParamSpec *pspec,
                                   gpointer user_data){
-    GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parents"));
-    GtkWidget *itemTEvo = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "itemTEvo"));
+//    GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parents"));
+//    GtkWidget *itemTEvo = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "itemTEvo"));
     struct psf_gtk_window_view *psf_win_vws 
             = (struct psf_gtk_window_view *) g_object_get_data(G_OBJECT(user_data), "psfWinView");
     struct kemoviewer_gl_type *kemo_gl
@@ -58,8 +58,8 @@ static void current_psf_select_CB(GtkDropDown *dropdown,
 static void psf_field_select_CB(GtkDropDown *dropdown,
                                 GParamSpec *pspec,
                                 gpointer user_data){
-    GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parents"));
-    GtkWidget *itemTEvo = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "itemTEvo"));
+//    GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parents"));
+//    GtkWidget *itemTEvo = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "itemTEvo"));
     struct psf_gtk_window_view *psf_win_vws 
             = (struct psf_gtk_window_view *) g_object_get_data(G_OBJECT(user_data), "psfWinView");
     struct kemoviewer_gl_type *kemo_gl
