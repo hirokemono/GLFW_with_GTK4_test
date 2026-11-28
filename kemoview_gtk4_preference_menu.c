@@ -83,23 +83,22 @@ static GtkWidget * init_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
                                         GtkWidget *window){
     GtkWidget *pref_vbox;
     
-    GtkWidget *lighting_frame =  init_lighting_frame(kemo_gl, pref_vws->light_vws, 
-                                                     pref_vws->pref_window);
-    GtkWidget *background_box =  init_background_frame(kemo_gl);
+    pref_vws->shading_vws =       init_lighting_menu(kemo_gl, pref_vws->pref_window);
+    GtkWidget *background_box =   init_background_frame(kemo_gl);
     pref_vws->shading_vws =       init_shading_mode_frame(kemo_gl);
     pref_vws->tube_menu_vws =     init_tube_pref_menu(kemo_gl);
     pref_vws->coastline_vws =     init_coastline_pref_menu(kemo_gl);
     pref_vws->axis_position_vws = init_axis_position_menu(kemo_gl);
     pref_vws->FPS_test_vws =      init_FPS_test_menu_frame(kemo_gl, window);
     pref_vws->num_threads_vws =   init_num_threads_menu(kemo_gl);
-    GtkWidget *ImgFormat_frame = init_image_format_frame(kemo_gl, &pref_vws->id_def_format);
+    GtkWidget *ImgFormat_frame =  init_image_format_frame(kemo_gl, &pref_vws->id_def_format);
 
     
     pref_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_box_append(GTK_BOX(pref_vbox), background_box);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->num_threads_vws->frame_NumThread);
     gtk_box_append(GTK_BOX(pref_vbox), ImgFormat_frame);
-    gtk_box_append(GTK_BOX(pref_vbox), lighting_frame);
+    gtk_box_append(GTK_BOX(pref_vbox), pref_vws->lighting_vws->frame_lighting_menu);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->tube_menu_vws->frame_tube_pref);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->shading_vws->frame_shading_vws);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->coastline_vws->frame_coastline_pref);
@@ -138,6 +137,7 @@ GtkWidget * init_preference_expander(struct kemoviewer_gl_type *kemo_gl,
 
 void set_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
                          struct preference_view *pref_vws){
+    set_lighting_menu(kemo_gl, pref_vws->lighting_vws);
     set_num_threads_menu(kemo_gl, pref_vws->num_threads_vws);
     set_FPS_test_menu(kemo_gl, pref_vws->FPS_test_vws);
     set_axis_position_menu(kemo_gl, pref_vws->axis_position_vws);
@@ -155,7 +155,7 @@ void dealloc_preference_view(struct preference_view *pref_vws){
     dealloc_axis_position_menu(pref_vws->axis_position_vws);
     dealloc_tube_pref_menu(pref_vws->tube_menu_vws);
     dealloc_coastline_pref_menu(pref_vws->coastline_vws);
-    dealloc_kemo_real3_columnview(pref_vws->light_vws);
+    dealloc_lighting_menu(pref_vws->lighting_vws);
     free(pref_vws);
     return;
 };

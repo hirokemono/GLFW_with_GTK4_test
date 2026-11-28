@@ -25,8 +25,26 @@
 
 #include "view_modifier_glfw.h"
 
-GtkWidget * init_lighting_frame(struct kemoviewer_gl_type *kemo_gl,
-                                struct kemo_real3_columnview *light_vws,
-                                GtkWidget *pref_window);
+struct lighting_menu{
+    struct kemo_real3_columnview *light_table_vws;
+    
+    GtkWidget *lighting_switch;
+    GtkWidget *spin_ambient;
+    GtkWidget *spin_diffuse;
+    GtkWidget *spin_specular;
+    GtkWidget *spin_shineness;
+    
+    GtkWidget *frame_lighting_menu;
+};
+
+/* prototypes */
+
+struct lighting_menu * init_lighting_menu(struct kemoviewer_gl_type *kemo_gl,
+                                          GtkWidget *pref_window);
+
+void set_lighting_menu(struct kemoviewer_gl_type *kemo_gl,
+                       struct lighting_menu *lighting_vws);
+void dealloc_lighting_menu(struct lighting_menu *lighting_vws);
+
 
 #endif /* KEMOVIEW_GTK4_LIGHTING_MENU_ */
