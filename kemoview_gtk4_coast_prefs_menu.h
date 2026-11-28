@@ -23,8 +23,16 @@
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_axis_posi_sel.h"
 
+struct coastline_pref_menu{
+    GtkWidget *coastline_pref_button;
+    GtkWidget *frame_coastline_pref;
+};
+
 /* protytypes */
 
-GtkWidget * init_coastline_pref_menu(struct kemoviewer_gl_type *kemo_gl);
+struct coastline_pref_menu * init_coastline_pref_menu(struct kemoviewer_gl_type *kemo_gl);
+void set_coastline_pref_menu(struct kemoviewer_gl_type *kemo_gl,
+                             struct coastline_pref_menu *coastline_vws);
+void dealloc_coastline_pref_menu(struct coastline_pref_menu *coastline_vws);
 
 #endif /* KEMOVIEW_GTK4_COAST_PREFS_MENU_ */

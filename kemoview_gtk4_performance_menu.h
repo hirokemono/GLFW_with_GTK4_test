@@ -23,11 +23,32 @@
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
 
+struct num_threads_menu{
+    GtkWidget *spin_threads;
+    GtkWidget *frame_NumThread;
+};
+
+struct FPS_test_menu{
+    GtkEntryBuffer *fps_entry_buf;
+    GtkWidget *fpsTextBox;
+    GtkWidget *fpsButton;
+    
+    GtkWidget *frame_FPStest;
+};
+
 
 /*  prototypes */
 
-GtkWidget * init_num_threads_menu_frame(struct kemoviewer_gl_type *kemo_gl);
-GtkWidget * init_FPS_test_menu_frame(struct kemoviewer_gl_type *kemo_gl,
-                                     GtkWidget *window);
+
+struct num_threads_menu * init_num_threads_menu(struct kemoviewer_gl_type *kemo_gl);
+void set_num_threads_menu(struct kemoviewer_gl_type *kemo_gl,
+                          struct num_threads_menu *num_threads_vws);
+void dealloc_num_threads_menu(struct num_threads_menu *num_threads_vws);
+
+struct FPS_test_menu * init_FPS_test_menu_frame(struct kemoviewer_gl_type *kemo_gl,
+                                                GtkWidget *window);
+void set_FPS_test_menu(struct kemoviewer_gl_type *kemo_gl,
+                       struct FPS_test_menu *FPS_test_vws);
+void dealloc_FPS_test_menu(struct FPS_test_menu *FPS_test_vws);
 
 #endif /*  KEMOVIEW_GTK4_PERFORMANCE_MENU_  */
