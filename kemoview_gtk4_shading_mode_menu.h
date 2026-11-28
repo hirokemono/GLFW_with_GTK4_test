@@ -22,6 +22,18 @@
 #include "kemoview_gtk4_shading_selector.h"
 #include "kemoview_gtk4_side_selector.h"
 
-GtkWidget * shading_mode_menu_frame(struct kemoviewer_gl_type *kemo_gl);
+struct shading_views{
+    struct shading_mode_menu *shading_mode_vws;
+    struct shading_side_menu *shading_side_vws;
+    
+    GtkWidget *frame_shading_vws;
+};
+
+/* protytypes */
+
+struct shading_views * init_shading_mode_frame(struct kemoviewer_gl_type *kemo_gl);
+void set_shading_mode_view_frame(struct kemoviewer_gl_type *kemo_gl,
+                                 struct shading_views *shading_vws);
+void dealloc_shading_mode_views(struct shading_views *shading_vws);
 
 #endif /*KEMOVIEW_GTK4_SHADING_MODE_MENU_ */

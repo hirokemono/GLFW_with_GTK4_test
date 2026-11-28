@@ -24,8 +24,20 @@
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_axis_posi_sel.h"
 
+struct axis_position_menu{
+    GtkWidget *dropdown_axispos;
+    GtkWidget *spin_axis_thick;
+    GtkWidget *spin_axis_digit;
+    
+    GtkWidget *frame_spin_axis;
+};
+
 /* protytypes */
 
-GtkWidget * init_axis_position_menu(struct kemoviewer_gl_type *kemo_sgl);
+struct axis_position_menu * init_axis_position_menu(struct kemoviewer_gl_type *kemo_sgl);
+
+void set_axis_position_menu(struct kemoviewer_gl_type *kemo_gl,
+                            struct axis_position_menu *axis_position_vws);
+void dealloc_axis_position_menu(struct axis_position_menu *axis_position_vws);
 
 #endif /* KEMOVIEW_GTK4_AXIS_PREFS_MENU_*/

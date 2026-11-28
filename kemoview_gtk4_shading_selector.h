@@ -20,9 +20,17 @@
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
 
+struct shading_mode_menu{
+    GtkWidget *shading_mode_button;
+    GtkWidget *box_shading_mode;
+};
+
 /* protytypes */
 
-GtkWidget * init_shading_mode_button(struct kemoviewer_gl_type *kemo_gl,
-                                     int *iflag_shading);
+struct shading_mode_menu * init_shading_mode_button(struct kemoviewer_gl_type *kemo_gl);
+
+void set_shading_mode_button(struct kemoviewer_gl_type *kemo_gl,
+                             struct shading_mode_menu *shading_mode_vws);
+void dealloc_shading_mode_menu(struct shading_mode_menu *shading_mode_vws);
 
 #endif /* KEMOVIEW_GTK4_SHADING_SELECTOR_*/

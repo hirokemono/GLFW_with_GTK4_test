@@ -32,6 +32,9 @@
 #include "view_modifier_glfw.h"
 
 struct preference_view{
+    struct axis_position_menu    *axis_position_vws;
+    struct shading_views         *shading_vws;
+    
     struct kemo_real3_columnview *light_vws;
     int id_def_format;
     

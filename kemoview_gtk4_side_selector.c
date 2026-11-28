@@ -15,6 +15,16 @@ const char * const surface_side_list[] = {hd_Normal,
                                           NULL};
 
 
+static struct shading_side_menu * alloc_shading_side_menu(void){
+    struct shading_side_menu *shading_side_vws;
+    shading_side_vws = (struct shading_side_menu *) malloc(sizeof(struct shading_side_menu));
+    if (shading_side_vws == NULL) {
+        printf("malloc error for shading_side_menu \n");
+        exit(0);
+    }
+    return shading_side_vws;
+};
+
 /*    Buttons to set surface mode  */
 static void init_surface_side_dropdown(int iflag_surface_mode,
                                        GtkWidget *surface_mode_button){
@@ -36,38 +46,53 @@ static int find_surface_side_switch(const char *text){
 
 static void selected_surface_mode_CB(GtkDropDown *dropdown,
                                      GParamSpec *pspec,
-                                     gpointer user_data)
-{
+                                     gpointer user_data){
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
-    int *iflag_surface_mode = (int *) g_object_get_data(G_OBJECT(user_data), "surface_mode");
 /* The dropdown model returns a GtkStringObject when created from strings */
     GtkStringObject *selected_item = GTK_STRING_OBJECT(gtk_drop_down_get_selected_item(dropdown));
     
     if(selected_item == NULL) return;
     const char *text = gtk_string_object_get_string(selected_item);
-    *iflag_surface_mode = find_surface_side_switch(text);
-    kemoview_set_object_property_flags(POLYGON_SWITCH, *iflag_surface_mode,
+    kemoview_set_object_property_flags(POLYGON_SWITCH, find_surface_side_switch(text),
                                        kemo_gl->kemoview_data);
     draw_full_gl(kemo_gl);
     return;
 }
 
-GtkWidget * init_surface_mode_button(struct kemoviewer_gl_type *kemo_gl,
-                                     int *iflag_surface_mode){
-    GtkWidget *surface_mode_button;
+struct shading_side_menu * init_shading_side_menu(struct kemoviewer_gl_type *kemo_gl){
+    struct shading_side_menu *shading_side_vws = alloc_shading_side_menu();
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "surface_mode", (gpointer) iflag_surface_mode);
     
     GtkStringList *surface_mode_model = gtk_string_list_new(surface_side_list);
-    surface_mode_button = init_list_button_by_list_model(surface_mode_model);
+    shading_side_vws->shading_side_button = init_list_button_by_list_model(surface_mode_model);
     
-    g_signal_connect(G_OBJECT(surface_mode_button), "notify::selected-item", 
+    g_signal_connect(G_OBJECT(shading_side_vws->shading_side_button), "notify::selected-item", 
                      G_CALLBACK (selected_surface_mode_CB), G_OBJECT(entry_buf));
     
-    init_surface_side_dropdown(*iflag_surface_mode, surface_mode_button);
     
-    return surface_mode_button;
+    shading_side_vws->box_shading_side = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_box_append(GTK_BOX(shading_side_vws->box_shading_side),
+                   gtk_label_new("Surface direction: "));
+    gtk_box_append(GTK_BOX(shading_side_vws->box_shading_side), 
+                   shading_side_vws->shading_side_button);
+    return shading_side_vws;
 }
+
+void set_shading_side_menu(struct kemoviewer_gl_type *kemo_gl,
+                           struct shading_side_menu *shading_side_vws){
+    int iflag_surf_mode = kemoview_get_object_property_flags(kemo_gl->kemoview_data,
+                                                             POLYGON_SWITCH);
+    init_surface_side_dropdown(iflag_surf_mode, shading_side_vws->shading_side_button);
+    return;
+};
+
+void dealloc_shading_side_menu(struct shading_side_menu *shading_side_vws){
+    g_object_unref(shading_side_vws->shading_side_button);
+    g_object_unref(shading_side_vws->box_shading_side);
+    free(shading_side_vws);
+    return;
+};
+

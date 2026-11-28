@@ -22,12 +22,6 @@ struct preference_view * init_preference_view(struct kemoviewer_type *kemoviewer
 };
 
 
-void dealloc_preference_view(struct preference_view *pref_vws){
-    dealloc_kemo_real3_columnview(pref_vws->light_vws);
-    free(pref_vws);
-    return;
-};
-
 /*    Callbacks   */
 
 static void set_background_CB(GObject    *object,
@@ -92,10 +86,10 @@ static GtkWidget * init_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
     GtkWidget *lighting_frame =  init_lighting_frame(kemo_gl, pref_vws->light_vws, 
                                                      pref_vws->pref_window);
     GtkWidget *background_box =  init_background_frame(kemo_gl);
-    GtkWidget *Shading_frame =   shading_mode_menu_frame(kemo_gl);
+    pref_vws->shading_vws =      init_shading_mode_frame(kemo_gl);
     GtkWidget *Tube_frame =      init_tube_pref_frame(kemo_gl);
     GtkWidget *coastline_frame = init_coastline_pref_menu(kemo_gl);
-    GtkWidget *Axis_frame =      init_axis_position_menu(kemo_gl);
+    pref_vws->axis_position_vws = init_axis_position_menu(kemo_gl);
     GtkWidget *FPS_frame =       init_FPS_test_menu_frame(kemo_gl, window);
     GtkWidget *NumThread_frame = init_num_threads_menu_frame(kemo_gl);
     GtkWidget *ImgFormat_frame = init_image_format_frame(kemo_gl, &pref_vws->id_def_format);
@@ -107,9 +101,9 @@ static GtkWidget * init_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
     gtk_box_append(GTK_BOX(pref_vbox), ImgFormat_frame);
     gtk_box_append(GTK_BOX(pref_vbox), lighting_frame);
     gtk_box_append(GTK_BOX(pref_vbox), Tube_frame);
-    gtk_box_append(GTK_BOX(pref_vbox), Shading_frame);
+    gtk_box_append(GTK_BOX(pref_vbox), pref_vws->shading_vws->frame_shading_vws);
     gtk_box_append(GTK_BOX(pref_vbox), coastline_frame);
-    gtk_box_append(GTK_BOX(pref_vbox), Axis_frame);
+    gtk_box_append(GTK_BOX(pref_vbox), pref_vws->axis_position_vws->frame_spin_axis);
     gtk_box_append(GTK_BOX(pref_vbox), FPS_frame);
     return pref_vbox;
 }
@@ -141,3 +135,19 @@ GtkWidget * init_preference_expander(struct kemoviewer_gl_type *kemo_gl,
                                                     window, pref_vbox);
     return expander_pref;
 }
+
+void set_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
+                         struct preference_view *pref_vws){
+    set_axis_position_menu(kemo_gl, pref_vws->axis_position_vws);
+    set_shading_mode_view_frame(kemo_gl, pref_vws->shading_vws);
+    return;
+};
+
+
+void dealloc_preference_view(struct preference_view *pref_vws){
+    dealloc_shading_mode_views(pref_vws->shading_vws);
+    dealloc_axis_position_menu(pref_vws->axis_position_vws);
+    dealloc_kemo_real3_columnview(pref_vws->light_vws);
+    free(pref_vws);
+    return;
+};
