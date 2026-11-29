@@ -39,7 +39,7 @@ void dealloc_kemoviewer_gtk_views(struct kemoviewer_gtk_views *mbot){
     
     free(mbot->evo_gmenu);
     dealloc_preference_view(mbot->pref_vws);
-    free(mbot->rot_gmenu);
+    dealloc_rotation_gtk_menu(mbot->rot_gmenu);
     dealloc_viewmat_widgets(mbot->view_menu);
     
     free(mbot);

@@ -28,6 +28,15 @@ struct rotation_gtk_menu{
     int i_FPS;
     int inc_deg;
     int iaxis_rot;
+    
+    GtkWidget *rot_axis_button;
+    GtkWidget *spin_rot_increment;
+    GtkWidget *spin_rot_FPS;
+    
+    GtkWidget *rotView_Button;
+    GtkWidget *rotSave_Button;
+    
+    GtkWidget *box_rot_grid;
 };
 
 
@@ -35,9 +44,8 @@ struct rotation_gtk_menu{
 
 struct rotation_gtk_menu * init_rotation_menu_box(void);
 
-GtkWidget * init_rotation_direction_hbox(struct kemoviewer_gl_type *kemo_gl,
-                                         struct rotation_gtk_menu *rot_gmenu);
-GtkWidget * init_movie_FPS_hbox(int *i_FPS);
-GtkWidget * init_rotation_increment_hbox(struct rotation_gtk_menu *rot_gmenu);
+void init_rotation_increment_hbox(struct rotation_gtk_menu *rot_gmenu);
+void set_rotation_gtk_menu(struct rotation_gtk_menu *rot_gmenu);
+void dealloc_rotation_gtk_menu(struct rotation_gtk_menu *rot_gmenu);
 
 #endif  /* KEMOVIEW_GTK4_ROTATION_MENU_ */

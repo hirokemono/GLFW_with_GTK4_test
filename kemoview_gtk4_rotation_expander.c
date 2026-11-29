@@ -73,56 +73,39 @@ static void rotation_view_CB(GtkButton *button, gpointer user_data){
     return;
 };
 
-GtkWidget * init_rotation_image_save_hbox(struct kemoviewer_gl_type *kemo_gl,
-                                          struct rotation_gtk_menu *rot_gmenu,
-                                          GtkWidget *window){
-    GtkWidget *hbox_rotation_save;
-    
-    GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
-    g_object_set_data(G_OBJECT(entry_buf), "parent",        (gpointer) window);
-    g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl",   (gpointer) kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "rotation_menu", (gpointer) rot_gmenu);
-    
-    GtkWidget *rotView_Button = gtk_button_new_with_label("View Rotation");
-    g_signal_connect(G_OBJECT(rotView_Button), "clicked", 
-                     G_CALLBACK(rotation_view_CB), G_OBJECT(entry_buf));
-    GtkWidget *rotSave_Button = gtk_button_new_with_label("Save Rotation");
-    g_signal_connect(G_OBJECT(rotSave_Button), "clicked", 
-                     G_CALLBACK(rotation_save_CB), G_OBJECT(entry_buf));
-    
-    hbox_rotation_save = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_box_append(GTK_BOX(hbox_rotation_save), rotView_Button);
-    gtk_box_append(GTK_BOX(hbox_rotation_save), rotSave_Button);
-    return hbox_rotation_save;
-}
-
-
-
 /*   Construct rotation menu expander    */
 GtkWidget * init_rotation_menu_expander(struct kemoviewer_gl_type *kemo_gl,
                                         struct rotation_gtk_menu *rot_gmenu,
                                         GtkWidget *window){
     GtkWidget *expander_rot;
     
-    GtkWidget *entry_rotation_file = gtk_entry_new();
-    g_object_set_data(G_OBJECT(entry_rotation_file), "kemoview_gl",  (gpointer) kemo_gl);
-    g_object_set_data(G_OBJECT(entry_rotation_file), "parent", (gpointer) window);
-    g_object_set_data(G_OBJECT(entry_rotation_file), "rotation_menu", (gpointer) rot_gmenu);
+    GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
+    g_object_set_data(G_OBJECT(entry_buf), "parent",        (gpointer) window);
+    g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl",   (gpointer) kemo_gl);
+    g_object_set_data(G_OBJECT(entry_buf), "rotation_menu", (gpointer) rot_gmenu);
     
+    rot_gmenu->rotView_Button = gtk_button_new_with_label("View Rotation");
+    g_signal_connect(G_OBJECT(rot_gmenu->rotView_Button), "clicked", 
+                     G_CALLBACK(rotation_view_CB), G_OBJECT(entry_buf));
+    rot_gmenu->rotSave_Button = gtk_button_new_with_label("Save Rotation");
+    g_signal_connect(G_OBJECT(rot_gmenu->rotSave_Button), "clicked", 
+                     G_CALLBACK(rotation_save_CB), G_OBJECT(entry_buf));
     
-    GtkWidget *hbox_rot_increment =       init_rotation_increment_hbox(rot_gmenu);
-    GtkWidget *hbox_rotation_dir =        init_rotation_direction_hbox(kemo_gl, rot_gmenu);
-    GtkWidget *hbox_rot_FPS =             init_movie_FPS_hbox(&rot_gmenu->i_FPS);
-    GtkWidget *hbox_rotation_fileformat = init_movie_format_hbox(kemo_gl, &rot_gmenu->id_fmt_rot);
-    GtkWidget *hbox_rotation_save =       init_rotation_image_save_hbox(kemo_gl, rot_gmenu, window);
+    init_rotation_increment_hbox(rot_gmenu);
+    set_rotation_gtk_menu(rot_gmenu);
     
-    GtkWidget *rot_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-    gtk_box_append(GTK_BOX(rot_box), hbox_rotation_dir);
-    gtk_box_append(GTK_BOX(rot_box), hbox_rot_increment);
-    gtk_box_append(GTK_BOX(rot_box), hbox_rot_FPS);
-    gtk_box_append(GTK_BOX(rot_box), hbox_rotation_fileformat);
-    gtk_box_append(GTK_BOX(rot_box), hbox_rotation_save);
+    rot_gmenu->box_rot_grid = gtk_grid_new();
+	gtk_grid_attach(GTK_GRID(rot_gmenu->box_rot_grid), gtk_label_new("Rotation axis: "), 0, 0, 2, 1);
+	gtk_grid_attach(GTK_GRID(rot_gmenu->box_rot_grid), rot_gmenu->rot_axis_button,       2, 0, 2, 1);
+    gtk_grid_attach(GTK_GRID(rot_gmenu->box_rot_grid), gtk_label_new("Step (Deg.): "),   0, 1, 2, 1);
+    gtk_grid_attach(GTK_GRID(rot_gmenu->box_rot_grid), rot_gmenu->spin_rot_increment,    2, 1, 2, 1);
+    gtk_grid_attach(GTK_GRID(rot_gmenu->box_rot_grid), gtk_label_new("Step (Deg.): "),   0, 2, 2, 1);
+    gtk_grid_attach(GTK_GRID(rot_gmenu->box_rot_grid), rot_gmenu->spin_rot_FPS,          2, 2, 2, 1);
     
-    expander_rot = wrap_into_scroll_expansion_gtk4("Rotation", 360, 240, window, rot_box);
+    gtk_grid_attach(GTK_GRID(rot_gmenu->box_rot_grid), rot_gmenu->rotView_Button,        0, 3, 2, 1);
+    gtk_grid_attach(GTK_GRID(rot_gmenu->box_rot_grid), rot_gmenu->rotSave_Button,        2, 3, 2, 1);
+    
+    expander_rot = wrap_into_scroll_expansion_gtk4("Rotation", 360, 240, window,
+                                                   rot_gmenu->box_rot_grid);
     return expander_rot;
 }
