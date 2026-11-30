@@ -10,28 +10,35 @@
 
 #include "kemoview_gtk4_evolution_menu.h"
 
-struct evolution_gtk_menu * init_evoluaiton_menu_box(struct kemoviewer_type *kemo_sgl){
-	struct evolution_gtk_menu *evo_gmenu
-			= (struct evolution_gtk_menu *)  malloc(sizeof(struct evolution_gtk_menu));
-	evo_gmenu->istart_evo = 0;
-	evo_gmenu->iend_evo =   0;
-	evo_gmenu->inc_evo =    1;
-	
-    evo_gmenu->i_FPS = 30;
-    
-    kemoview_set_object_property_flags(0, TIME_LABEL_SWITCH, kemo_sgl);
-	kemoview_set_object_property_flags(0, FILE_STEP_LABEL_SWITCH, kemo_sgl);
+struct evolution_gtk_menu * alloc_evoluaiton_menu(void){
+    struct evolution_gtk_menu *evo_gmenu;
+    evo_gmenu = (struct evolution_gtk_menu *) malloc(sizeof(struct evolution_gtk_menu));
+    if(evo_gmenu == NULL) {
+        printf("malloc error for evolution_gtk_menu\n");
+        exit(0);
+    }
 	return evo_gmenu;
 };
 
 /*    Buttons to invoke rotation view or to save evolution movie    */
+static struct evolution_save_menu * alloc_evolution_save_menu(void){
+    struct evolution_save_menu *evo_save_vws;
+    evo_save_vws = (struct evolution_save_menu *) malloc(sizeof(struct evolution_save_menu));
+    if(evo_save_vws == NULL) {
+        printf("malloc error for evolution_save_menu\n");
+        exit(0);
+    }
+	return evo_save_vws;
+};
+
+
 static void kemoview_save_evo_images_CB(GObject *source,
                                         GAsyncResult *result,
                                         gpointer user_data){
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
-    struct evolution_gtk_menu *evo_gmenu 
-            = (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "evolution");
+    struct evolution_step_menu *evo_step_vws 
+            = (struct evolution_step_menu *) g_object_get_data(G_OBJECT(user_data), "evo_step");
     
     GFile *file = gfile_from_kemoview_save_dialog(GTK_FILE_DIALOG(source), result);
     if(!file) return;
@@ -41,18 +48,19 @@ static void kemoview_save_evo_images_CB(GObject *source,
     kemoview_get_ext_from_file_name(filename, file_prefix, stripped_ext);
     
     int id_movie_fmt = kemoview_set_movie_file_format_id(stripped_ext);
-    printf("id_format %d %d \n", evo_gmenu->id_fmt_evo, id_movie_fmt);
-    if(id_movie_fmt < 0) {id_movie_fmt = evo_gmenu->id_fmt_evo;};
+    if(id_movie_fmt < 0){
+        id_movie_fmt = kemoview_get_view_integer(kemo_gl->kemoview_data, MOVIE_FORMAT_FLAG);
+    };
 	kemoview_free_kvstring(stripped_ext);
 	kemoview_free_kvstring(filename);
     g_object_unref(file);
     if(id_movie_fmt == 0) return;
     
 	printf("header: %s\n", file_prefix->string);
-	printf("steps: %d %d %d\n", evo_gmenu->istart_evo, evo_gmenu->iend_evo, evo_gmenu->inc_evo);
-    sel_write_evolution_views(kemo_gl, id_movie_fmt, file_prefix, evo_gmenu->i_FPS,
-                              evo_gmenu->istart_evo, evo_gmenu->iend_evo,
-                              evo_gmenu->inc_evo);
+	printf("steps: %d %d %d\n", evo_step_vws->istart_evo, evo_step_vws->iend_evo, evo_step_vws->inc_evo);
+    sel_write_evolution_views(kemo_gl, id_movie_fmt, file_prefix, evo_step_vws->i_FPS,
+                              evo_step_vws->istart_evo, evo_step_vws->iend_evo,
+                              evo_step_vws->inc_evo);
     kemoview_free_kvstring(file_prefix);
     return;
 };
@@ -60,8 +68,8 @@ static void kemoview_save_evo_images_CB(GObject *source,
 
 static void evolution_save_CB(GtkButton *button, gpointer user_data){
     GtkWidget *window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parent"));
-    struct evolution_gtk_menu *evo_gmenu 
-            = (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "evolution");
+    struct evolution_step_menu *evo_step_vws 
+            = (struct evolution_step_menu *) g_object_get_data(G_OBJECT(user_data), "evo_step");
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
     
@@ -72,7 +80,7 @@ static void evolution_save_CB(GtkButton *button, gpointer user_data){
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer)   kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "rotation_menu", (gpointer) evo_gmenu);
+    g_object_set_data(G_OBJECT(entry_buf), "evo_step", (gpointer) evo_step_vws);
     gtk_file_dialog_save(dialog, GTK_WINDOW(window), cancellable, 
                          kemoview_save_evo_images_CB, G_OBJECT(entry_buf));
     g_object_unref(filter);
@@ -81,192 +89,98 @@ static void evolution_save_CB(GtkButton *button, gpointer user_data){
 };
 
 static void evolution_view_CB(GtkButton *button, gpointer user_data){
-	struct evolution_gtk_menu *evo_gmenu
-			= (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "evolution");
+	struct evolution_step_menu *evo_step_vws
+			= (struct evolution_step_menu *) g_object_get_data(G_OBJECT(user_data), "evo_step");
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
 
     draw_evolution_views(kemo_gl,
-                         evo_gmenu->istart_evo,
-                         evo_gmenu->iend_evo,
-                         evo_gmenu->inc_evo);
+                         evo_step_vws->istart_evo,
+                         evo_step_vws->iend_evo,
+                         evo_step_vws->inc_evo);
     return;
 };
 
-static GtkWidget * init_evolution_image_save_hbox(struct kemoviewer_gl_type *kemo_gl,
-                                                  struct evolution_gtk_menu *evo_gmenu,
-                                                  GtkWidget *window){
-    GtkWidget *hbox_evo_save;
+struct evolution_save_menu * init_evolution_save_buttons(struct kemoviewer_gl_type *kemo_gl,
+                                                        struct evolution_step_menu *evo_step_vws,
+                                                        GtkWidget *window){
+    struct evolution_save_menu *evo_save_vws = alloc_evolution_save_menu();
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "parent",      (gpointer) window);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "evolution",   (gpointer) evo_gmenu);
+    g_object_set_data(G_OBJECT(entry_buf), "evo_step",   (gpointer) evo_step_vws);
     
-    GtkWidget *evoView_Button = gtk_button_new_with_label("View Evolution");
-    g_signal_connect(G_OBJECT(evoView_Button), "clicked", 
+    evo_save_vws->evoView_Button = gtk_button_new_with_label("View Evolution");
+    g_signal_connect(G_OBJECT(evo_save_vws->evoView_Button), "clicked", 
                      G_CALLBACK(evolution_view_CB), G_OBJECT(entry_buf));
-    GtkWidget *evoSave_Button = gtk_button_new_with_label("Save Evolution");
-    g_signal_connect(G_OBJECT(evoSave_Button), "clicked", 
+    evo_save_vws->evoSave_Button = gtk_button_new_with_label("Save Evolution");
+    g_signal_connect(G_OBJECT(evo_save_vws->evoSave_Button), "clicked", 
                      G_CALLBACK(evolution_save_CB), G_OBJECT(entry_buf));
     
-    hbox_evo_save = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_box_append(GTK_BOX(hbox_evo_save), evoView_Button);
-    gtk_box_append(GTK_BOX(hbox_evo_save), evoSave_Button);
-    return hbox_evo_save;
+    evo_save_vws->hbox_evo_save = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_box_append(GTK_BOX(evo_save_vws->hbox_evo_save), evo_save_vws->evoView_Button);
+    gtk_box_append(GTK_BOX(evo_save_vws->hbox_evo_save), evo_save_vws->evoSave_Button);
+    return evo_save_vws;
 }
 
-
-/*    Buttons to set start, stop, and increment    */
-
-
-static void draw_time_switch_CB(GObject *switch_bar, GParamSpec *pspec, gpointer data){
-    struct kemoviewer_gl_type *kemo_gl
-            = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(data), "kemoview_gl");
-    int iflag = gtk_switch_get_state(GTK_SWITCH(switch_bar));
-    kemoview_set_object_property_flags(TIME_LABEL_SWITCH, iflag,
-                                       kemo_gl->kemoview_data);
-    	
-    draw_full_gl(kemo_gl);
-	return;
+static void dealloc_evolution_save_menu(struct evolution_save_menu *evo_save_vws){
+    g_object_unref(evo_save_vws->evoView_Button);
+    g_object_unref(evo_save_vws->evoSave_Button);
+    g_object_unref(evo_save_vws->hbox_evo_save);
+    free(evo_save_vws);
+    return;
 };
 
-static void draw_fileindex_switch_CB(GObject *switch_bar, GParamSpec *pspec, gpointer data){
-    struct kemoviewer_gl_type *kemo_gl
-            = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(data), "kemoview_gl");
-    int iflag = gtk_switch_get_state(GTK_SWITCH(switch_bar));
-    kemoview_set_object_property_flags(FILE_STEP_LABEL_SWITCH, iflag,
-                                       kemo_gl->kemoview_data);
-	
-    draw_full_gl(kemo_gl);
-	return;
-};
 
-static void evo_start_step_CB(GtkWidget *entry, gpointer user_data)
-{
-	struct evolution_gtk_menu *evo_gmenu 
-			= (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "evolution");
-	evo_gmenu->istart_evo = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-}
-static void evo_end_step_CB(GtkWidget *entry, gpointer user_data)
-{
-	struct evolution_gtk_menu *evo_gmenu 
-			= (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "evolution");
-	evo_gmenu->iend_evo = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-}
-static void evo_increment_CB(GtkWidget *entry, gpointer user_data)
-{
-	struct evolution_gtk_menu *evo_gmenu 
-			= (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "evolution");
-	evo_gmenu->inc_evo = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-}
 
-static void evolution_movie_FPS_CB(GtkWidget *entry, gpointer user_data){
-    int *i_FPS = (int *) g_object_get_data(G_OBJECT(user_data), "movie_FPS");
-    *i_FPS = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-/*    printf("FPS %d\n", *i_FPS);*/
-}
 
-static GtkWidget * init_evoluaiton_menu_vbox(struct kemoviewer_gl_type *kemo_gl,
-                                             struct evolution_gtk_menu *evo_gmenu,
-                                             GtkWidget *window){
-    GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
-    g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "evolution", (gpointer) evo_gmenu);
+struct evolution_gtk_menu * init_evolution_menu_expander(struct kemoviewer_gl_type *kemo_gl,
+                                                         struct evolution_gtk_menu *evo_gmenu,
+                                                         GtkWidget *window){
+    struct evolution_gtk_menu *evo_gmenu = alloc_evoluaiton_menu();
+    evo_gmenu->evo_step_vws =   init_evoluiton_menu_vbox(kemo_sgl);
+    evo_gmenu->evo_switch_vws = init_evoluiton_switch_grid(kemo_sgl);
+    evo_gmenu->evo_save_vws =   init_evolution_save_buttons(kemo_sgl,
+                                                            evo_gmenu->evo_step_vws,
+                                                            window);
     
-    GtkWidget *switch_timelabel = gtk_switch_new();
-    if(kemoview_get_object_property_flags(kemo_gl->kemoview_data, TIME_LABEL_SWITCH) == 0){
-        gtk_switch_set_active(GTK_SWITCH(switch_timelabel), FALSE);
-    } else {
-        gtk_switch_set_active(GTK_SWITCH(switch_timelabel), TRUE);
-    };
-    g_signal_connect(G_OBJECT(switch_timelabel), "notify::active",
-                     G_CALLBACK(draw_time_switch_CB), G_OBJECT(entry_buf));
+    GtkWidget * evo_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+    gtk_box_append(GTK_BOX(evo_box), evo_gmenu->evo_switch_vws->grid_evo_switch);
+    gtk_box_append(GTK_BOX(evo_box), evo_gmenu->evo_step_vws->grid_evo_step);
+    gtk_box_append(GTK_BOX(evo_box), evo_gmenu->evo_save_vws->grid_evo_save);
     
-    GtkWidget *switch_fileindex = gtk_switch_new();
-    if(kemoview_get_object_property_flags(kemo_gl->kemoview_data, FILE_STEP_LABEL_SWITCH) == 0){
-        gtk_switch_set_active(GTK_SWITCH(switch_fileindex), FALSE);
-    } else {
-        gtk_switch_set_active(GTK_SWITCH(switch_fileindex), TRUE);
-    };
-    g_signal_connect(G_OBJECT(switch_fileindex), "notify::active",
-                     G_CALLBACK(draw_fileindex_switch_CB), G_OBJECT(entry_buf));
-    
-    GtkAdjustment *adj_evo_start = gtk_adjustment_new(evo_gmenu->istart_evo, 0, 1.0e30, 1, 1, 0.0);
-    evo_gmenu->spin_evo_start = gtk_spin_button_new(GTK_ADJUSTMENT(adj_evo_start), 1, 0);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(evo_gmenu->spin_evo_start), 0);
-    g_signal_connect(evo_gmenu->spin_evo_start, "value-changed", G_CALLBACK(evo_start_step_CB),
-                     G_OBJECT(entry_buf));
-    
-    GtkAdjustment *adj_evo_end = gtk_adjustment_new(evo_gmenu->iend_evo, 0.00, 1.0e30, 1, 1, 0.0);
-    evo_gmenu->spin_evo_end = gtk_spin_button_new(GTK_ADJUSTMENT(adj_evo_end), 1, 0);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(evo_gmenu->spin_evo_end), 0);
-    g_signal_connect(evo_gmenu->spin_evo_end, "value-changed", G_CALLBACK(evo_end_step_CB),
-                     G_OBJECT(entry_buf));
-    
-    GtkAdjustment *adj_evo_increment = gtk_adjustment_new(evo_gmenu->inc_evo, 0, 1.0e30, 1, 1, 0.0);
-    GtkWidget *spin_evo_increment = gtk_spin_button_new(GTK_ADJUSTMENT(adj_evo_increment), 1, 0);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(spin_evo_increment), 0);
-    g_signal_connect(spin_evo_increment, "value-changed", G_CALLBACK(evo_increment_CB), 
-                     G_OBJECT(entry_buf));
-    
-    GtkAdjustment *adj_evo_FPS = gtk_adjustment_new(evo_gmenu->i_FPS, 1, 180, 1, 1, 0.0);
-    GtkWidget *spin_evo_FPS = gtk_spin_button_new(GTK_ADJUSTMENT(adj_evo_FPS), 0, 1);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(spin_evo_FPS), 0);
-    g_signal_connect(G_OBJECT(spin_evo_FPS), "value-changed",
-                     G_CALLBACK(evolution_movie_FPS_CB), G_OBJECT(entry_buf));
-    
-    
-    GtkWidget *hbox_time_sw = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(hbox_time_sw), gtk_label_new("Draw time: "));
-    gtk_box_append(GTK_BOX(hbox_time_sw), switch_timelabel);
-    
-    GtkWidget *hbox_fileindex_sw = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(hbox_fileindex_sw), gtk_label_new("Draw file step: "));
-    gtk_box_append(GTK_BOX(hbox_fileindex_sw), switch_fileindex);
-    
-    GtkWidget *hbox_evo_start = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(hbox_evo_start), gtk_label_new("Start step: "));
-    gtk_box_append(GTK_BOX(hbox_evo_start), evo_gmenu->spin_evo_start);
-    GtkWidget *hbox_evo_end = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(hbox_evo_end), gtk_label_new("End step: "));
-    gtk_box_append(GTK_BOX(hbox_evo_end), evo_gmenu->spin_evo_end);
-    GtkWidget *hbox_evo_increment = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(hbox_evo_increment), gtk_label_new("Increment: "));
-    gtk_box_append(GTK_BOX(hbox_evo_increment), spin_evo_increment);
-    
-    GtkWidget *hbox_evo_FPS = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(hbox_evo_FPS), gtk_label_new("FPS for movie: "));
-    gtk_box_append(GTK_BOX(hbox_evo_FPS), spin_evo_FPS);
-    
-    GtkWidget *evo_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-    gtk_box_append(GTK_BOX(evo_box), hbox_time_sw);
-    gtk_box_append(GTK_BOX(evo_box), hbox_fileindex_sw);
-    gtk_box_append(GTK_BOX(evo_box), hbox_evo_start);
-    gtk_box_append(GTK_BOX(evo_box), hbox_evo_end);
-    gtk_box_append(GTK_BOX(evo_box), hbox_evo_increment);
-    gtk_box_append(GTK_BOX(evo_box), hbox_evo_FPS);
-    return evo_box;
-}
-
-GtkWidget * init_evolution_menu_expander(struct kemoviewer_gl_type *kemo_gl,
-                                         struct evolution_gtk_menu *evo_gmenu,
-                                         GtkWidget *window){
-    GtkWidget * evo_box = init_evoluaiton_menu_vbox(kemo_gl, evo_gmenu, window);
-    return wrap_into_scroll_expansion_gtk4("Evolution", 360, 280, window, evo_box);
+    evo_gmenu->scroll_evo_menu = wrap_into_scroll_expansion_gtk4("Evolution", 360, 280,
+                                                                 window, evo_box);
+    return evo_gmenu;
 }
 
 void activate_evolution_menu(struct kemoviewer_type *kemo_sgl,
-                             GtkWidget *evo_widget){
+                             struct evolution_gtk_menu *evo_gmenu){
     int iflag_draw_f = kemoview_get_VIZ_draw_flags(kemo_sgl, FIELDLINE_RENDERING);
     int iflag_draw_t = kemoview_get_VIZ_draw_flags(kemo_sgl, TRACER_RENDERING);
     
     int nload_psf = kemoview_get_PSF_loaded_params(kemo_sgl, NUM_LOADED);
     if(nload_psf > 0 || iflag_draw_f > 0 || iflag_draw_t > 0){
-        gtk_widget_set_sensitive(evo_widget, TRUE);
+        gtk_widget_set_sensitive(evo_gmenu->scroll_evo_menu, TRUE);
     }else{
-        gtk_widget_set_sensitive(evo_widget, FALSE);
+        gtk_widget_set_sensitive(evo_gmenu->scroll_evo_menu, FALSE);
     }
     return;
 }
 
+void set_evolution_gtk_menu(struct evolution_gtk_menu *evo_gmenu){
+    set_evolution_step_menu(evo_gmenu->evo_step_vws);
+    set_evolution_switchs(kemo_gl, evo_gmenu->evo_switch_vws){
+    return;
+};
+
+void dealloc_evolution_gtk_menu(struct evolution_gtk_menu *evo_gmenu){
+    dealloc_evolution_save_menu(evo_gmenu->evo_save_vws);
+    dealloc_evolution_step_menu(evo_gmenu->evo_step_vws);
+    dealloc_evolution_switchs(evo_gmenu->evo_switch_vws);
+    
+    g_object_unref(evo_gmenu->scroll_evo_menu);
+    free(evo_gmenu);
+    return;
+};

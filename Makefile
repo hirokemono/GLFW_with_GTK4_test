@@ -95,6 +95,7 @@ kemoview_gtk4_Mesh_draw_all.c         \
 kemoview_gtk4_Mesh_domain.c           \
 kemoview_gtk4_Mesh_menu.c             \
 kemoview_gtk4_Mesh_window.c           \
+kemoview_gtk4_evo_step_menu.c         \
 kemoview_gtk4_evolution_menu.c        \
 kemoview_gtk4_quilt_menu.c            \
 kemoview_gtk4_lighting_menu.c         \

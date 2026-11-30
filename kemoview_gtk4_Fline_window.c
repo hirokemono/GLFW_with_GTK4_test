@@ -15,13 +15,15 @@ static void close_fline_CB(GtkButton *button, gpointer user_data){
     GtkWidget *itemTEvo = GTK_WIDGET(user_data);
     struct fline_gtk_window_view *fline_win_vws
             = (struct fline_gtk_window_view *) g_object_get_data(G_OBJECT(button), "flineWinView");
+    struct evolution_step_menu *evo_gmenu 
+            = (struct evolution_step_menu *) g_object_get_data(G_OBJECT(user_data), "evoMenu");
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(button), "kemoview_gl");
 
 	kemoview_close_fieldline_view(kemo_gl->kemoview_data);
 	
     gtk_window_destroy(GTK_WINDOW(fline_win_vws->flineWin));
-    activate_evolution_menu(kemo_gl->kemoview_data, itemTEvo);
+    activate_evolution_menu(kemo_gl->kemoview_data, evo_gmenu);
     draw_full_gl(kemo_gl);
 };
 
