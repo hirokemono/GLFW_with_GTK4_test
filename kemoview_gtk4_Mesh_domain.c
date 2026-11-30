@@ -96,16 +96,33 @@ struct domain_gtk_menu * init_gtk_domain_menu(struct kemoviewer_gl_type *kemo_gl
                                                                     SURFNOD_TOGGLE);
     GtkWidget *hbox_opacity = init_domain_opacity_box(kemo_gl, domain_gmenu);
     
+    GtkWidget *domain_menu_grid = gtk_grid_new();
+    gtk_grid_attach(GTK_GRID(domain_menu_grid), 
+                    gtk_label_new("Patch color"),                             0, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(domain_menu_grid),
+                    domain_gmenu->domain_patch_color_vws->color_sel_dropdown, 1, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(domain_menu_grid),
+                    domain_gmenu->domain_patch_color_vws->color_pick_cell,    2, 0, 1, 1);
+    
+    gtk_grid_attach(GTK_GRID(domain_menu_grid),
+                    gtk_label_new("Grid color"),                              0, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(domain_menu_grid),
+                    domain_gmenu->domain_grid_color_vws->color_sel_dropdown,  1, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(domain_menu_grid),
+                    domain_gmenu->domain_grid_color_vws->color_pick_cell,     2, 1, 1, 1);
+    
+    gtk_grid_attach(GTK_GRID(domain_menu_grid),
+                    gtk_label_new("Node color"),                              0, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(domain_menu_grid),
+                    domain_gmenu->domain_node_color_vws->color_sel_dropdown,  1, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(domain_menu_grid),
+                    domain_gmenu->domain_node_color_vws->color_pick_cell,     2, 2, 1, 1);
     
     GtkWidget *domain_menu_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_box_append(GTK_BOX(domain_menu_box), scrool_draw);
-    
     gtk_box_append(GTK_BOX(domain_menu_box), hbox_opacity);
-    gtk_box_append(GTK_BOX(domain_menu_box), domain_gmenu->domain_patch_color_vws->color_sel_box);
-    gtk_box_append(GTK_BOX(domain_menu_box), domain_gmenu->domain_grid_color_vws->color_sel_box);
-    gtk_box_append(GTK_BOX(domain_menu_box), domain_gmenu->domain_node_color_vws->color_sel_box);
-    
-    domain_gmenu->domain_menu_expander = wrap_into_scroll_expansion_gtk4("Subdomains", 360, 420,
+    gtk_box_append(GTK_BOX(domain_menu_box), domain_menu_grid);
+    domain_gmenu->domain_menu_expander = wrap_into_scroll_expansion_gtk4("Subdomains", 360, 480,
                                                                          window, domain_menu_box);
     return domain_gmenu;
 }

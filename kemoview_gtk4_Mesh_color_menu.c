@@ -158,20 +158,21 @@ struct mesh_color_menu * init_mesh_color_menu_box(struct kemoviewer_gl_type *kem
                                                   int selected_type){
     struct mesh_color_menu *mesh_color_menu_vws = alloc_mesh_color_menu(selected_type);
     
-    GtkStringList *polygon_side_model = gtk_string_list_new(mesh_color_mode_list);
+    GtkStringList *mesh_color_mode_model = gtk_string_list_new(mesh_color_mode_list);
     mesh_color_menu_vws->color_sel_dropdown
             = init_mesh_color_mode_button(kemo_gl, iflag_group, 
                                           &mesh_color_menu_vws->selected_type,
-                                          polygon_side_model);
-    g_object_unref(polygon_side_model);
+                                          mesh_color_mode_model);
+    g_object_unref(mesh_color_mode_model);
     
     mesh_color_menu_vws->color_pick_cell = init_mesh_color_cell(kemo_gl, iflag_group, 
                                                                 &mesh_color_menu_vws->selected_type);
-    
+    /*
     mesh_color_menu_vws->color_sel_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_box_append(GTK_BOX(mesh_color_menu_vws->color_sel_box), gtk_label_new(menu_label));
     gtk_box_append(GTK_BOX(mesh_color_menu_vws->color_sel_box), mesh_color_menu_vws->color_sel_dropdown);
     gtk_box_append(GTK_BOX(mesh_color_menu_vws->color_sel_box), mesh_color_menu_vws->color_pick_cell);
+    */
     return mesh_color_menu_vws;
 }
 
@@ -181,7 +182,7 @@ void set_mesh_color_menu(struct kemoviewer_gl_type *kemo_gl, int iflag_group,
                                                mesh_color_menu_vws->selected_type);
     set_mesh_color_mode_button(id_mode, kemo_gl, iflag_group,
                                mesh_color_menu_vws->selected_type,
-                               mesh_color_menu_vws->color_pick_cell);
+                               mesh_color_menu_vws->color_sel_dropdown);
     
     float color[4];
     GdkRGBA mesh_rgba;
@@ -189,7 +190,8 @@ void set_mesh_color_menu(struct kemoviewer_gl_type *kemo_gl, int iflag_group,
                                  mesh_color_menu_vws->selected_type, 
                                  color);
     set_RGB_to_GTK(color, &mesh_rgba);
-    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(mesh_color_menu_vws->color_sel_dropdown),
+    printf("mesh_color_menu_vws->color_pick_cell %p \n", mesh_color_menu_vws->color_pick_cell);
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(mesh_color_menu_vws->color_pick_cell),
                                      &mesh_rgba);
     return;
 }
@@ -197,7 +199,7 @@ void set_mesh_color_menu(struct kemoviewer_gl_type *kemo_gl, int iflag_group,
 void dealloc_mesh_color_menu(struct mesh_color_menu *mesh_color_menu_vws){
     g_object_unref(mesh_color_menu_vws->color_sel_dropdown);
     g_object_unref(mesh_color_menu_vws->color_pick_cell);
-    g_object_unref(mesh_color_menu_vws->color_sel_box);
+//    g_object_unref(mesh_color_menu_vws->color_sel_box);
     free(mesh_color_menu_vws);
     return;
 }
