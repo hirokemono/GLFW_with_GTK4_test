@@ -49,18 +49,12 @@ struct preference_view{
     struct num_threads_menu   *num_threads_vws;
     struct FPS_test_menu      *FPS_test_vws;
     
-    int id_def_image;
-    int id_def_movie;
-    
-    GtkWidget *pref_window;
+    GtkWidget *scroll_pref;
 };
 
 /*  prototypes */
-struct preference_view * init_preference_view(struct kemoviewer_type *kemoviewer_data);
-
-GtkWidget * init_preference_scrollbox(struct kemoviewer_gl_type *kemo_gl,
-                                      struct preference_view *pref_vws,
-                                      GtkWidget *window);
+struct preference_view * init_preference_scrollbox(struct kemoviewer_gl_type *kemo_gl,
+                                                   GtkWidget *pref_window, GtkWidget *window);
 void set_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
                          struct preference_view *pref_vws);
 void dealloc_preference_view(struct preference_view *pref_vws);

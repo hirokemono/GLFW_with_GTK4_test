@@ -22,10 +22,18 @@
 
 #include "view_modifier_glfw.h"
 
+struct preference_window{
+    struct preference_view *pref_vws;
+    GtkWidget *pref_window;
+};
+
 /*  prototypes */
 
+struct preference_window * alloc_preference_window(void);
+void dealloc_preference_window(struct preference_window *pref_gmenu);
+
 void init_preference_window(struct kemoviewer_gl_type *kemo_gl,
-                            struct preference_view *pref_vws,
-                            GtkWidget *main_window);
+                            GtkWidget *main_window,
+                            struct preference_window *pref_gmenu);
 
 #endif   /*  KEMOVIEW_GTK4_PREFERENCE_MENU_  */

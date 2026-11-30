@@ -38,12 +38,14 @@ static void preference_CB(GSimpleAction *simple,
     GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parent_win"));
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
-    struct preference_view *pref_vws
-            = (struct preference_view *) g_object_get_data(G_OBJECT(user_data), "pref_view");
+    struct preference_window *pref_gmenu
+            = (struct preference_window *) g_object_get_data(G_OBJECT(user_data), "preference_win");
     
-    init_preference_window(kemo_gl, pref_vws, main_window);
-//    gtk_widget_set_sensitive(main_window, FALSE);
+    init_preference_window(kemo_gl, main_window, pref_gmenu);
+    return;
 }
+
+
 /*
 static void new_callback (GSimpleAction *simple,
                           GVariant      *parameter,
@@ -61,7 +63,7 @@ static void quit_callback (GSimpleAction *simple,
 
 GtkWidget *make_gtk_menu_button(struct kemoviewer_gl_type *kemo_gl,
                                 GtkWidget *main_window,
-                                struct preference_view *pref_vws){
+                                struct preference_window *pref_gmenu){
     GMenu *menu_model = g_menu_new();
     g_menu_append(menu_model, "Preferences...", "win.pref");
 //    g_menu_append(menu_model, "Open",           "app.open");
@@ -74,9 +76,9 @@ GtkWidget *make_gtk_menu_button(struct kemoviewer_gl_type *kemo_gl,
     gtk_menu_button_set_direction(GTK_MENU_BUTTON(menu_button), GTK_ARROW_DOWN);
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
-    g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "parent_win",  (gpointer) main_window);
-    g_object_set_data(G_OBJECT(entry_buf), "pref_view",   (gpointer) pref_vws);
+    g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl",    (gpointer) kemo_gl);
+    g_object_set_data(G_OBJECT(entry_buf), "parent_win",     (gpointer) main_window);
+    g_object_set_data(G_OBJECT(entry_buf), "preference_win", (gpointer) pref_gmenu);
     
     GSimpleAction *pref_action = g_simple_action_new("pref", NULL);
     g_signal_connect(pref_action, "activate", 

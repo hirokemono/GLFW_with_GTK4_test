@@ -30,10 +30,8 @@ struct image_format_menu{
 
 /*  prototypes */
 
-struct image_format_menu * init_image_format_frame(struct kemoviewer_gl_type *kemo_gl,
-                                                   int *id_image_format, int *id_movie_format);
-
-void set_image_format_menu(int id_image_format, int id_movie_format,
+struct image_format_menu * init_image_format_frame(struct kemoviewer_gl_type *kemo_gl);
+void set_image_format_menu(struct kemoviewer_gl_type *kemo_gl,
                            struct image_format_menu *image_format_vws);
 void dealloc_image_format_menu(struct image_format_menu *image_format_vws);
 

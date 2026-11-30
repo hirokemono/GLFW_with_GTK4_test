@@ -9,16 +9,13 @@
 
 #include "kemoview_gtk4_preference_menu.h"
 
-struct preference_view * init_preference_view(struct kemoviewer_type *kemoviewer_data){
+struct preference_view * alloc_preference_view(void){
     struct preference_view *pref_vws
             = (struct preference_view *) malloc(sizeof(struct preference_view));
     if (pref_vws == NULL) {
         printf("malloc error for preference_view\n");
         exit(0);
     }
-    
-    pref_vws->id_def_image = SAVE_PNG;
-    pref_vws->id_def_movie = NO_SAVE_FILE;
     return pref_vws;
 };
 
@@ -97,28 +94,21 @@ static void dealloc_background_color_menu(struct background_color_menu *bg_color
 };
 
 
-
-
-
-static GtkWidget * init_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
-                                        struct preference_view *pref_vws,
-                                        GtkWidget *window){
-    GtkWidget *pref_vbox;
+struct preference_view * init_preference_scrollbox(struct kemoviewer_gl_type *kemo_gl,
+                                                   GtkWidget *pref_window, GtkWidget *window){
+    struct preference_view *pref_vws = alloc_preference_view();
     
     pref_vws->bg_color_vws =      init_background_frame(kemo_gl);
-    pref_vws->lighting_vws =      init_lighting_menu(kemo_gl, pref_vws->pref_window);
+    pref_vws->lighting_vws =      init_lighting_menu(kemo_gl, pref_window);
     pref_vws->shading_vws =       init_shading_mode_frame(kemo_gl);
     pref_vws->tube_menu_vws =     init_tube_pref_menu(kemo_gl);
     pref_vws->coastline_vws =     init_coastline_pref_menu(kemo_gl);
     pref_vws->axis_position_vws = init_axis_position_menu(kemo_gl);
     pref_vws->FPS_test_vws =      init_FPS_test_menu_frame(kemo_gl, window);
     pref_vws->num_threads_vws =   init_num_threads_menu(kemo_gl);
-    pref_vws->image_format_vws =  init_image_format_frame(kemo_gl, 
-                                                          &pref_vws->id_def_image,
-                                                          &pref_vws->id_def_movie);
+    pref_vws->image_format_vws =  init_image_format_frame(kemo_gl);
     
-    
-    pref_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    GtkWidget *pref_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->bg_color_vws->frame_background);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->num_threads_vws->frame_NumThread);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->image_format_vws->frame_image_format);
@@ -128,22 +118,14 @@ static GtkWidget * init_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->coastline_vws->frame_coastline_pref);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->axis_position_vws->frame_spin_axis);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->FPS_test_vws->frame_FPStest);
-    return pref_vbox;
-}
-
-GtkWidget * init_preference_scrollbox(struct kemoviewer_gl_type *kemo_gl,
-                                      struct preference_view *pref_vws,
-                                      GtkWidget *window){
-    GtkWidget *scroll_pref;
-    GtkWidget *pref_vbox = init_preference_vbox(kemo_gl, pref_vws, window);
-    scroll_pref = wrap_into_scrollbox_gtk4(400, 400, pref_vbox);
-    return scroll_pref;
+    
+    pref_vws->scroll_pref = wrap_into_scrollbox_gtk4(400, 400, pref_vbox);
+    return pref_vws;
 }
 
 void set_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
                          struct preference_view *pref_vws){
-    set_image_format_menu(pref_vws->id_def_image, pref_vws->id_def_movie, 
-                          pref_vws->image_format_vws);
+    set_image_format_menu(kemo_gl, pref_vws->image_format_vws);
     set_background_color_menu(kemo_gl, pref_vws->bg_color_vws);
     set_lighting_menu(kemo_gl, pref_vws->lighting_vws);
     set_num_threads_menu(kemo_gl, pref_vws->num_threads_vws);
@@ -166,6 +148,8 @@ void dealloc_preference_view(struct preference_view *pref_vws){
     dealloc_tube_pref_menu(pref_vws->tube_menu_vws);
     dealloc_coastline_pref_menu(pref_vws->coastline_vws);
     dealloc_lighting_menu(pref_vws->lighting_vws);
+    
+    g_object_unref(pref_vws->scroll_pref);
     free(pref_vws);
     return;
 };

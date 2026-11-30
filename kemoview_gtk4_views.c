@@ -18,6 +18,7 @@ struct kemoviewer_gtk_views * alloc_kemoviewer_gtk_views(struct kemoviewer_type 
         exit(0);
     }
     
+    mbot->pref_gmenu =     alloc_preference_window();
     mbot->psf_win_vws =    alloc_psf_gtk_window_view();
     mbot->fline_win_vws =  alloc_fline_gtk_window_view();
     mbot->tracer_win_vws = alloc_tracer_gtk_window_view();
@@ -27,7 +28,6 @@ struct kemoviewer_gtk_views * alloc_kemoviewer_gtk_views(struct kemoviewer_type 
     mbot->view_menu = init_viewmat_widgets();
     mbot->rot_gmenu =   init_rotation_menu_box();
     mbot->quilt_gmenu = init_quilt_menu_box();
-    mbot->pref_vws =    init_preference_view(kemoviewer_data);
     return mbot;
 };
 
@@ -38,9 +38,9 @@ void dealloc_kemoviewer_gtk_views(struct kemoviewer_gtk_views *mbot){
     dealloc_mesh_window_view(mbot->mesh_win_vws);
     
     free(mbot->evo_gmenu);
-    dealloc_preference_view(mbot->pref_vws);
     dealloc_rotation_gtk_menu(mbot->rot_gmenu);
     dealloc_viewmat_widgets(mbot->view_menu);
+    dealloc_preference_window(mbot->pref_gmenu);
     
     free(mbot);
     return;

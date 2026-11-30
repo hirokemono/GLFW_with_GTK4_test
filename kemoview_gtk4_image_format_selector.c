@@ -65,31 +65,27 @@ static int find_selected_movie_format(const char *text){
 
 static void selected_movie_format_CB(GtkDropDown *dropdown,
                                      GParamSpec *pspec,
-                                     gpointer user_data)
-{
+                                     gpointer user_data){
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
-    int *id_image_format = (int *) g_object_get_data(G_OBJECT(user_data), "image_format");
 /* The dropdown model returns a GtkStringObject when created from strings */
     GtkStringObject *selected_item = GTK_STRING_OBJECT(gtk_drop_down_get_selected_item(dropdown));
     
     if(selected_item == NULL) return;
     const char *text = gtk_string_object_get_string(selected_item);
-    *id_image_format = find_selected_movie_format(text);
-    kemoview_set_view_integer(IMAGE_FORMAT_FLAG, *id_image_format,
+    int id_image_format = find_selected_movie_format(text);
+    kemoview_set_view_integer(IMAGE_FORMAT_FLAG, id_image_format,
                               kemo_gl->kemoview_data);
     return;
 }
 
 
 static GtkWidget * init_image_format_button(struct kemoviewer_gl_type *kemo_gl,
-                                            GtkStringList *image_format_model, 
-                                            int *id_image_format){
+                                            GtkStringList *image_format_model){
     GtkWidget *image_format_button;
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "image_format", (gpointer) id_image_format);
     
     image_format_button = init_list_button_by_list_model(image_format_model);
     g_signal_connect(G_OBJECT(image_format_button), "notify::selected-item", 
@@ -110,20 +106,17 @@ static struct image_format_menu * alloc_image_format_menu(void){
     return image_format_vws;
 };
 
-struct image_format_menu * init_image_format_frame(struct kemoviewer_gl_type *kemo_gl,
-                                                   int *id_image_format, int *id_movie_format){
+struct image_format_menu * init_image_format_frame(struct kemoviewer_gl_type *kemo_gl){
     struct image_format_menu *image_format_vws = alloc_image_format_menu();
     
     GtkStringList *image_format_model = gtk_string_list_new(image_fmt_list);
     image_format_vws->image_format_button = init_image_format_button(kemo_gl,
-                                                                     image_format_model, 
-                                                                     id_image_format);
+                                                                     image_format_model);
     g_object_unref(image_format_model);
     
     GtkStringList *movie_format_model = gtk_string_list_new(movie_fmt_list);
     image_format_vws->movie_format_button = init_image_format_button(kemo_gl,
-                                                                     movie_format_model, 
-                                                                     id_movie_format);
+                                                                     movie_format_model);
     g_object_unref(movie_format_model);
     
     GtkWidget *grid_image_format = gtk_grid_new();
@@ -136,10 +129,12 @@ struct image_format_menu * init_image_format_frame(struct kemoviewer_gl_type *ke
     return image_format_vws;
 }
 
-void set_image_format_menu(int id_image_format, int id_movie_format,
+void set_image_format_menu(struct kemoviewer_gl_type *kemo_gl,
                            struct image_format_menu *image_format_vws){
-    init_image_format_dropdown(id_image_format, image_format_vws->image_format_button);
-    init_movie_format_dropdown(id_image_format, image_format_vws->movie_format_button);
+    int id_format = kemoview_get_view_integer(kemo_gl->kemoview_data, IMAGE_FORMAT_FLAG);
+    init_image_format_dropdown(id_format, image_format_vws->image_format_button);
+    id_format =     kemoview_get_view_integer(kemo_gl->kemoview_data, MOVIE_FORMAT_FLAG);
+    init_movie_format_dropdown(id_format, image_format_vws->movie_format_button);
     return;
 };
 
