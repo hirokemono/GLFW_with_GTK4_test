@@ -10,7 +10,6 @@
 
 #include "kemoview_gtk4_evolution_menu.h"
 
-int i_fps_r = 24;
 struct evolution_gtk_menu * init_evoluaiton_menu_box(struct kemoviewer_type *kemo_sgl){
 	struct evolution_gtk_menu *evo_gmenu
 			= (struct evolution_gtk_menu *)  malloc(sizeof(struct evolution_gtk_menu));
@@ -41,17 +40,17 @@ static void kemoview_save_evo_images_CB(GObject *source,
     struct kv_string *file_prefix = kemoview_alloc_kvstring();
     kemoview_get_ext_from_file_name(filename, file_prefix, stripped_ext);
     
-    int id_image = kemoview_set_image_file_format_id(stripped_ext);
-    printf("id_format %d %d \n", evo_gmenu->id_fmt_evo, id_image);
-    if(id_image < 0) {id_image = evo_gmenu->id_fmt_evo;};
+    int id_movie_fmt = kemoview_set_movie_file_format_id(stripped_ext);
+    printf("id_format %d %d \n", evo_gmenu->id_fmt_evo, id_movie_fmt);
+    if(id_movie_fmt < 0) {id_movie_fmt = evo_gmenu->id_fmt_evo;};
 	kemoview_free_kvstring(stripped_ext);
 	kemoview_free_kvstring(filename);
     g_object_unref(file);
-    if(id_image == 0) return;
+    if(id_movie_fmt == 0) return;
     
 	printf("header: %s\n", file_prefix->string);
 	printf("steps: %d %d %d\n", evo_gmenu->istart_evo, evo_gmenu->iend_evo, evo_gmenu->inc_evo);
-    sel_write_evolution_views(kemo_gl, id_image, file_prefix, i_fps_r,
+    sel_write_evolution_views(kemo_gl, id_movie_fmt, file_prefix, evo_gmenu->i_FPS,
                               evo_gmenu->istart_evo, evo_gmenu->iend_evo,
                               evo_gmenu->inc_evo);
     kemoview_free_kvstring(file_prefix);
@@ -194,15 +193,15 @@ static GtkWidget * init_evoluaiton_menu_vbox(struct kemoviewer_gl_type *kemo_gl,
                      G_CALLBACK(draw_fileindex_switch_CB), G_OBJECT(entry_buf));
     
     GtkAdjustment *adj_evo_start = gtk_adjustment_new(evo_gmenu->istart_evo, 0, 1.0e30, 1, 1, 0.0);
-    GtkWidget *spin_evo_start = gtk_spin_button_new(GTK_ADJUSTMENT(adj_evo_start), 1, 0);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(spin_evo_start), 0);
-    g_signal_connect(spin_evo_start, "value-changed", G_CALLBACK(evo_start_step_CB),
+    evo_gmenu->spin_evo_start = gtk_spin_button_new(GTK_ADJUSTMENT(adj_evo_start), 1, 0);
+    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(evo_gmenu->spin_evo_start), 0);
+    g_signal_connect(evo_gmenu->spin_evo_start, "value-changed", G_CALLBACK(evo_start_step_CB),
                      G_OBJECT(entry_buf));
     
     GtkAdjustment *adj_evo_end = gtk_adjustment_new(evo_gmenu->iend_evo, 0.00, 1.0e30, 1, 1, 0.0);
-    GtkWidget *spin_evo_end = gtk_spin_button_new(GTK_ADJUSTMENT(adj_evo_end), 1, 0);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(spin_evo_end), 0);
-    g_signal_connect(spin_evo_end, "value-changed", G_CALLBACK(evo_end_step_CB),
+    evo_gmenu->spin_evo_end = gtk_spin_button_new(GTK_ADJUSTMENT(adj_evo_end), 1, 0);
+    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(evo_gmenu->spin_evo_end), 0);
+    g_signal_connect(evo_gmenu->spin_evo_end, "value-changed", G_CALLBACK(evo_end_step_CB),
                      G_OBJECT(entry_buf));
     
     GtkAdjustment *adj_evo_increment = gtk_adjustment_new(evo_gmenu->inc_evo, 0, 1.0e30, 1, 1, 0.0);
@@ -228,10 +227,10 @@ static GtkWidget * init_evoluaiton_menu_vbox(struct kemoviewer_gl_type *kemo_gl,
     
     GtkWidget *hbox_evo_start = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_box_append(GTK_BOX(hbox_evo_start), gtk_label_new("Start step: "));
-    gtk_box_append(GTK_BOX(hbox_evo_start), spin_evo_start);
+    gtk_box_append(GTK_BOX(hbox_evo_start), evo_gmenu->spin_evo_start);
     GtkWidget *hbox_evo_end = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_box_append(GTK_BOX(hbox_evo_end), gtk_label_new("End step: "));
-    gtk_box_append(GTK_BOX(hbox_evo_end), spin_evo_end);
+    gtk_box_append(GTK_BOX(hbox_evo_end), evo_gmenu->spin_evo_end);
     GtkWidget *hbox_evo_increment = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_box_append(GTK_BOX(hbox_evo_increment), gtk_label_new("Increment: "));
     gtk_box_append(GTK_BOX(hbox_evo_increment), spin_evo_increment);

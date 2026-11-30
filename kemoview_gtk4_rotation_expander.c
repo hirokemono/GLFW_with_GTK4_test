@@ -25,15 +25,15 @@ static void kemoview_save_rot_images_CB(GObject *source,
     struct kv_string *file_prefix = kemoview_alloc_kvstring();
     kemoview_get_ext_from_file_name(filename, file_prefix, stripped_ext);
     
-    int id_image = kemoview_set_image_file_format_id(stripped_ext);
-    printf("id_format %d %d \n", rot_gmenu->id_fmt_rot, id_image);
-    if(id_image < 0) {id_image = rot_gmenu->id_fmt_rot;};
+    int id_movie_fmt = kemoview_set_movie_file_format_id(stripped_ext);
+    printf("id_format %d %d \n", rot_gmenu->id_fmt_rot, id_movie_fmt);
+    if(id_movie_fmt < 0) {id_movie_fmt = rot_gmenu->id_fmt_rot;};
 	kemoview_free_kvstring(stripped_ext);
 	kemoview_free_kvstring(filename);
     g_object_unref(file);
-    if(id_image == 0) return;
+    if(id_movie_fmt == 0) return;
     
-    sel_write_rotate_views(kemo_gl, id_image, file_prefix,
+    sel_write_rotate_views(kemo_gl, id_movie_fmt, file_prefix,
                            rot_gmenu->i_FPS, rot_gmenu->iaxis_rot, rot_gmenu->inc_deg);
     kemoview_free_kvstring(file_prefix);
     return;
