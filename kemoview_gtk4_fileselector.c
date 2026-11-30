@@ -75,7 +75,7 @@ void save_kemoview_image_file(struct kemoviewer_gl_type *kemo_gl,
     int id_imagefmt_by_input = kemoview_set_image_file_format_id(stripped_ext);
     if(id_imagefmt_by_input < 0) {
         id_imagefmt_by_input = kemoview_get_view_integer(kemo_gl->kemoview_data,
-                                                         IMAGE_FORMAT_FLAG);;
+                                                         IMAGE_FORMAT_FLAG);
         kemoview_free_kvstring(file_prefix);
         file_prefix = kemoview_init_kvstring_by_string(filename->string);
     };

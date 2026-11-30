@@ -17,12 +17,22 @@ struct preference_view * init_preference_view(struct kemoviewer_type *kemoviewer
         exit(0);
     }
     
-    pref_vws->id_def_format = SAVE_PNG;
+    pref_vws->id_def_image = SAVE_PNG;
+    pref_vws->id_def_movie = NO_SAVE_FILE;
     return pref_vws;
 };
 
 
-/*    Callbacks   */
+/*   BAckground color cell   */
+struct background_color_menu * alloc_background_color_menu(void){
+    struct background_color_menu *bg_color_vws
+            = (struct background_color_menu *) malloc(sizeof(struct background_color_menu));
+    if (bg_color_vws == NULL) {
+        printf("malloc error for background_color_menu\n");
+        exit(0);
+    }
+    return bg_color_vws;
+};
 
 static void set_background_CB(GObject    *object,
                               GParamSpec *pspec,
@@ -45,59 +55,73 @@ static void set_background_CB(GObject    *object,
     return;
 };
 
-static GtkWidget * init_background_frame(struct kemoviewer_gl_type *kemo_gl){
-    GtkWidget *hbox_bg_hbox;
+static struct background_color_menu * init_background_frame(struct kemoviewer_gl_type *kemo_gl){
+    struct background_color_menu *bg_color_vws = alloc_background_color_menu();
     
+    bg_color_vws->bg_color_dialog = gtk_color_dialog_new();
+    gtk_color_dialog_set_title(bg_color_vws->bg_color_dialog, "Choose a color");
+    gtk_color_dialog_set_with_alpha (bg_color_vws->bg_color_dialog, TRUE); // Allow transparency
+    
+    bg_color_vws->bg_color_button = gtk_color_dialog_button_new(bg_color_vws->bg_color_dialog);
+    
+    g_object_set_data(G_OBJECT(bg_color_vws->bg_color_button), "kemoview_gl", (gpointer) kemo_gl);
+    g_signal_connect(bg_color_vws->bg_color_button, "notify::rgba",
+                     G_CALLBACK(set_background_CB), NULL);
+    
+    
+    GtkWidget *hbox_bg_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+    gtk_box_append(GTK_BOX(hbox_bg_hbox), gtk_label_new("Background color: "));
+    gtk_box_append(GTK_BOX(hbox_bg_hbox), bg_color_vws->bg_color_button);
+    
+    bg_color_vws->frame_background = wrap_into_frame_gtk4("Background", hbox_bg_hbox);
+    return bg_color_vws;
+}
+
+static void set_background_color_menu(struct kemoviewer_gl_type *kemo_gl,
+                                      struct background_color_menu *bg_color_vws){
     GdkRGBA bg_rgba;
     float color[4];
     kemoview_get_background_color(kemo_gl->kemoview_data, color);
     set_RGB_to_GTK(color, &bg_rgba);
-    
-    GtkColorDialog *color_dialog = gtk_color_dialog_new();
-    gtk_color_dialog_set_title(color_dialog, "Choose a color");
-    gtk_color_dialog_set_with_alpha (color_dialog, TRUE); // Allow transparency adjustments
-    
-    GtkWidget *color_button = gtk_color_dialog_button_new(color_dialog);
-    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(color_button), &bg_rgba);
-    g_object_set_data(G_OBJECT(color_button), "kemoview_gl", (gpointer) kemo_gl);
-    g_signal_connect(color_button, "notify::rgba", G_CALLBACK(set_background_CB), NULL);
-    
-    
-    hbox_bg_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_box_append(GTK_BOX(hbox_bg_hbox), gtk_label_new("Background color: "));
-    gtk_box_append(GTK_BOX(hbox_bg_hbox), color_button);
-    
-    return wrap_into_frame_gtk4("Background", hbox_bg_hbox);
-}
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(bg_color_vws->bg_color_button), 
+                                     &bg_rgba);
+    return;
+};
 
-static GtkWidget * init_image_format_frame(struct kemoviewer_gl_type *kemo_gl,
-                                           int *id_def_format){
-    GtkWidget *image_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-    GtkWidget *ImgFormat_hbox = init_image_format_hbox(kemo_gl, id_def_format);
-    gtk_box_append(GTK_BOX(image_vbox), ImgFormat_hbox);
-    return wrap_into_frame_gtk4("Image format", image_vbox);
-}
+static void dealloc_background_color_menu(struct background_color_menu *bg_color_vws){
+    g_object_unref(bg_color_vws->bg_color_dialog);
+    g_object_unref(bg_color_vws->bg_color_button);
+    g_object_unref(bg_color_vws->frame_background);
+    free(bg_color_vws);
+    return;
+};
+
+
+
+
 
 static GtkWidget * init_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
                                         struct preference_view *pref_vws,
                                         GtkWidget *window){
     GtkWidget *pref_vbox;
     
-    pref_vws->shading_vws =       init_lighting_menu(kemo_gl, pref_vws->pref_window);
-    GtkWidget *background_box =   init_background_frame(kemo_gl);
+    pref_vws->bg_color_vws =      init_background_frame(kemo_gl);
+    pref_vws->lighting_vws =      init_lighting_menu(kemo_gl, pref_vws->pref_window);
     pref_vws->shading_vws =       init_shading_mode_frame(kemo_gl);
     pref_vws->tube_menu_vws =     init_tube_pref_menu(kemo_gl);
     pref_vws->coastline_vws =     init_coastline_pref_menu(kemo_gl);
     pref_vws->axis_position_vws = init_axis_position_menu(kemo_gl);
     pref_vws->FPS_test_vws =      init_FPS_test_menu_frame(kemo_gl, window);
     pref_vws->num_threads_vws =   init_num_threads_menu(kemo_gl);
-    GtkWidget *ImgFormat_frame =  init_image_format_frame(kemo_gl, &pref_vws->id_def_format);
-
+    pref_vws->image_format_vws =  init_image_format_frame(kemo_gl, 
+                                                          &pref_vws->id_def_image,
+                                                          &pref_vws->id_def_movie);
+    
     
     pref_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-    gtk_box_append(GTK_BOX(pref_vbox), background_box);
+    gtk_box_append(GTK_BOX(pref_vbox), pref_vws->bg_color_vws->frame_background);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->num_threads_vws->frame_NumThread);
-    gtk_box_append(GTK_BOX(pref_vbox), ImgFormat_frame);
+    gtk_box_append(GTK_BOX(pref_vbox), pref_vws->image_format_vws->frame_image_format);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->lighting_vws->frame_lighting_menu);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->tube_menu_vws->frame_tube_pref);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->shading_vws->frame_shading_vws);
@@ -105,15 +129,6 @@ static GtkWidget * init_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->axis_position_vws->frame_spin_axis);
     gtk_box_append(GTK_BOX(pref_vbox), pref_vws->FPS_test_vws->frame_FPStest);
     return pref_vbox;
-}
-
-GtkWidget * init_preference_frame(struct kemoviewer_gl_type *kemo_gl,
-                                  struct preference_view *pref_vws,
-                                  GtkWidget *window){
-    GtkWidget *frame_pref  = gtk_frame_new("Preferences");
-    GtkWidget *pref_vbox = init_preference_vbox(kemo_gl, pref_vws, window);
-	gtk_frame_set_child(GTK_FRAME(frame_pref), pref_vbox);
-    return frame_pref;
 }
 
 GtkWidget * init_preference_scrollbox(struct kemoviewer_gl_type *kemo_gl,
@@ -125,18 +140,11 @@ GtkWidget * init_preference_scrollbox(struct kemoviewer_gl_type *kemo_gl,
     return scroll_pref;
 }
 
-GtkWidget * init_preference_expander(struct kemoviewer_gl_type *kemo_gl,
-                                     struct preference_view *pref_vws,
-                                     GtkWidget *window){
-    GtkWidget *expander_pref;
-    GtkWidget *pref_vbox = init_preference_vbox(kemo_gl, pref_vws, window);
-    expander_pref = wrap_into_scroll_expansion_gtk4("Preferences", 480, 400,
-                                                    window, pref_vbox);
-    return expander_pref;
-}
-
 void set_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
                          struct preference_view *pref_vws){
+    set_image_format_menu(pref_vws->id_def_image, pref_vws->id_def_movie, 
+                          pref_vws->image_format_vws);
+    set_background_color_menu(kemo_gl, pref_vws->bg_color_vws);
     set_lighting_menu(kemo_gl, pref_vws->lighting_vws);
     set_num_threads_menu(kemo_gl, pref_vws->num_threads_vws);
     set_FPS_test_menu(kemo_gl, pref_vws->FPS_test_vws);
@@ -149,6 +157,8 @@ void set_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
 
 
 void dealloc_preference_view(struct preference_view *pref_vws){
+    dealloc_image_format_menu(pref_vws->image_format_vws);
+    dealloc_background_color_menu(pref_vws->bg_color_vws);
     dealloc_num_threads_menu(pref_vws->num_threads_vws);
     dealloc_FPS_test_menu(pref_vws->FPS_test_vws);
     dealloc_shading_mode_views(pref_vws->shading_vws);

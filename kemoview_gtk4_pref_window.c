@@ -29,6 +29,8 @@ void init_preference_window(struct kemoviewer_gl_type *kemo_gl,
     
     GtkWidget *pref_frame = init_preference_scrollbox(kemo_gl, pref_vws,
                                                       main_window);
+    set_preference_vbox(kemo_gl, pref_vws);
+    
     gtk_widget_set_margin_top(pref_frame,    5);
     gtk_widget_set_margin_bottom(pref_frame, 5);
     gtk_widget_set_margin_start(pref_frame,  5);

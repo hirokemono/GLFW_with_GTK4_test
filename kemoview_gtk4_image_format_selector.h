@@ -21,12 +21,20 @@
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
 
+struct image_format_menu{
+    GtkWidget *image_format_button;
+    GtkWidget *movie_format_button;
+    
+    GtkWidget *frame_image_format;
+};
+
 /*  prototypes */
 
-GtkWidget * init_image_format_hbox(struct kemoviewer_gl_type *kemo_gl,
-                                   int *id_image_format);
-GtkWidget * init_movie_format_hbox(struct kemoviewer_gl_type *kemo_gl,
-                                   int *id_image_format);
-GtkWidget * init_movie_FPS_hbox(int *i_FPS);
+struct image_format_menu * init_image_format_frame(struct kemoviewer_gl_type *kemo_gl,
+                                                   int *id_image_format, int *id_movie_format);
+
+void set_image_format_menu(int id_image_format, int id_movie_format,
+                           struct image_format_menu *image_format_vws);
+void dealloc_image_format_menu(struct image_format_menu *image_format_vws);
 
 #endif  /* KEMOVIEW_GTK4_IMAGE_FORMAT_SELECTOR_ */

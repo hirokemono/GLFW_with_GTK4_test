@@ -32,13 +32,23 @@ const char * const movie_fmt_list[] = {hd_NoImage,
 /*    Buttons to set rotation movie image format  */
 static void init_image_format_dropdown(int id_image_format,
                                        GtkWidget *file_format_button){
-	if(id_image_format == SAVE_BMP){
-		gtk_drop_down_set_selected(GTK_DROP_DOWN(file_format_button), 2);
-	} else if(id_image_format == SAVE_PNG){
-		gtk_drop_down_set_selected(GTK_DROP_DOWN(file_format_button), 1);
-	} else {
-		gtk_drop_down_set_selected(GTK_DROP_DOWN(file_format_button), 0);
-	};
+    if(id_image_format == SAVE_BMP){
+        gtk_drop_down_set_selected(GTK_DROP_DOWN(file_format_button), 2);
+    }else if(id_image_format == SAVE_PNG){
+        gtk_drop_down_set_selected(GTK_DROP_DOWN(file_format_button), 1);
+    }else{
+        gtk_drop_down_set_selected(GTK_DROP_DOWN(file_format_button), 0);
+    };
+    return;
+}
+
+static void init_movie_format_dropdown(int id_image_format,
+                                       GtkWidget *file_format_button){
+    if(id_image_format == SAVE_QT_MOVIE){
+        gtk_drop_down_set_selected(GTK_DROP_DOWN(file_format_button), 3);
+    }else{
+        init_image_format_dropdown(id_image_format, file_format_button);
+    };
     return;
 }
 
@@ -84,68 +94,59 @@ static GtkWidget * init_image_format_button(struct kemoviewer_gl_type *kemo_gl,
     image_format_button = init_list_button_by_list_model(image_format_model);
     g_signal_connect(G_OBJECT(image_format_button), "notify::selected-item", 
                      G_CALLBACK (selected_movie_format_CB), G_OBJECT(entry_buf));
-    init_image_format_dropdown(*id_image_format, image_format_button);
     
     return image_format_button;
 }
 
 
-GtkWidget * init_image_format_hbox(struct kemoviewer_gl_type *kemo_gl,
-                                   int *id_image_format){
-    GtkWidget *hbox_image_format;
-    
-    GtkStringList *movie_format_model = gtk_string_list_new(image_fmt_list);
-    GtkWidget *image_format_button = init_image_format_button(kemo_gl,
-                                                              movie_format_model, 
-                                                              id_image_format);
-    g_object_unref(movie_format_model);
-    
-    hbox_image_format = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_box_append(GTK_BOX(hbox_image_format), gtk_label_new("Image Format: "));
-    gtk_box_append(GTK_BOX(hbox_image_format), image_format_button);
-    return hbox_image_format;
-}
 
-GtkWidget * init_movie_format_hbox(struct kemoviewer_gl_type *kemo_gl,
-                                   int *id_image_format){
-    GtkWidget *hbox_image_format;
+static struct image_format_menu * alloc_image_format_menu(void){
+    struct image_format_menu *image_format_vws
+            = (struct image_format_menu *) malloc(sizeof(struct image_format_menu));
+    if (image_format_vws == NULL) {
+        printf("malloc error for image_format_menu\n");
+        exit(0);
+    }
+    return image_format_vws;
+};
+
+struct image_format_menu * init_image_format_frame(struct kemoviewer_gl_type *kemo_gl,
+                                                   int *id_image_format, int *id_movie_format){
+    struct image_format_menu *image_format_vws = alloc_image_format_menu();
+    
+    GtkStringList *image_format_model = gtk_string_list_new(image_fmt_list);
+    image_format_vws->image_format_button = init_image_format_button(kemo_gl,
+                                                                     image_format_model, 
+                                                                     id_image_format);
+    g_object_unref(image_format_model);
     
     GtkStringList *movie_format_model = gtk_string_list_new(movie_fmt_list);
-    GtkWidget *image_format_button = init_image_format_button(kemo_gl,
-                                                              movie_format_model, 
-                                                              id_image_format);
+    image_format_vws->movie_format_button = init_image_format_button(kemo_gl,
+                                                                     movie_format_model, 
+                                                                     id_movie_format);
     g_object_unref(movie_format_model);
     
-    hbox_image_format = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_box_append(GTK_BOX(hbox_image_format), gtk_label_new("Movie Format: "));
-    gtk_box_append(GTK_BOX(hbox_image_format), image_format_button);
-    return hbox_image_format;
+    GtkWidget *grid_image_format = gtk_grid_new();
+    gtk_grid_attach(GTK_GRID(grid_image_format), gtk_label_new("Image Format: "),       0, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_image_format), image_format_vws->image_format_button, 1, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_image_format), gtk_label_new("Movie Format: "),       0, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_image_format), image_format_vws->movie_format_button, 1, 1, 1, 1);
+    
+    image_format_vws->frame_image_format = wrap_into_frame_gtk4("Output format", grid_image_format);
+    return image_format_vws;
 }
 
+void set_image_format_menu(int id_image_format, int id_movie_format,
+                           struct image_format_menu *image_format_vws){
+    init_image_format_dropdown(id_image_format, image_format_vws->image_format_button);
+    init_movie_format_dropdown(id_image_format, image_format_vws->movie_format_button);
+    return;
+};
 
-/*    box to set movie FPS   */
-
-static void movie_FPS_CB(GtkWidget *entry, gpointer user_data){
-    int *i_FPS = (int *) g_object_get_data(G_OBJECT(user_data), "movie_FPS");
-    *i_FPS = (int) gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-/*    printf("FPS %d\n", *i_FPS);*/
-}
-
-GtkWidget * init_movie_FPS_hbox(int *i_FPS){
-    GtkWidget *hbox_rot_FPS;
-    
-    GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
-    g_object_set_data(G_OBJECT(entry_buf), "movie_FPS", (gpointer) i_FPS);
-    
-    GtkAdjustment *adj_rot_FPS = gtk_adjustment_new(*i_FPS, 1, 180, 1, 1, 0.0);
-    GtkWidget *spin_rot_FPS = gtk_spin_button_new(GTK_ADJUSTMENT(adj_rot_FPS), 0, 1);
-    gtk_spin_button_set_digits(GTK_SPIN_BUTTON(spin_rot_FPS), 0);
-    g_signal_connect(G_OBJECT(spin_rot_FPS), "value-changed",
-                     G_CALLBACK(movie_FPS_CB), G_OBJECT(entry_buf));
-    
-    hbox_rot_FPS = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_box_append(GTK_BOX(hbox_rot_FPS), gtk_label_new("FPS for movie: "));
-    gtk_box_append(GTK_BOX(hbox_rot_FPS), spin_rot_FPS);
-    return hbox_rot_FPS;
-}
-
+void dealloc_image_format_menu(struct image_format_menu *image_format_vws){
+    g_object_unref(image_format_vws->frame_image_format);
+    g_object_unref(image_format_vws->image_format_button);
+    g_object_unref(image_format_vws->movie_format_button);
+    free(image_format_vws);
+    return;
+};

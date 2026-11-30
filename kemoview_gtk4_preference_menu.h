@@ -31,33 +31,38 @@
 
 #include "view_modifier_glfw.h"
 
+struct background_color_menu{
+    GtkColorDialog *bg_color_dialog;
+    GtkWidget *bg_color_button;
+    GtkWidget *frame_background;
+};
+
 struct preference_view{
     struct lighting_menu         *lighting_vws;
     struct axis_position_menu    *axis_position_vws;
     struct shading_views         *shading_vws;
     struct tube_pref_menu        *tube_menu_vws;
     struct coastline_pref_menu   *coastline_vws;
+    struct image_format_menu     *image_format_vws;
+    struct background_color_menu *bg_color_vws;
     
     struct num_threads_menu   *num_threads_vws;
     struct FPS_test_menu      *FPS_test_vws;
     
-    int id_def_format;
+    int id_def_image;
+    int id_def_movie;
     
     GtkWidget *pref_window;
 };
 
 /*  prototypes */
 struct preference_view * init_preference_view(struct kemoviewer_type *kemoviewer_data);
-void dealloc_preference_view(struct preference_view *pref_vws);
 
-GtkWidget * init_preference_frame(struct kemoviewer_gl_type *kemo_gl,
-                                  struct preference_view *pref_vws,
-                                  GtkWidget *window);
 GtkWidget * init_preference_scrollbox(struct kemoviewer_gl_type *kemo_gl,
                                       struct preference_view *pref_vws,
                                       GtkWidget *window);
-GtkWidget * init_preference_expander(struct kemoviewer_gl_type *kemo_gl,
-                                     struct preference_view *pref_vws,
-                                     GtkWidget *window);
+void set_preference_vbox(struct kemoviewer_gl_type *kemo_gl,
+                         struct preference_view *pref_vws);
+void dealloc_preference_view(struct preference_view *pref_vws);
 
 #endif   /*  KEMOVIEW_GTK4_PREFERENCE_MENU_  */
