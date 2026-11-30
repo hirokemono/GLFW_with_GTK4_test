@@ -118,16 +118,16 @@ struct evolution_save_menu * init_evolution_save_buttons(struct kemoviewer_gl_ty
     g_signal_connect(G_OBJECT(evo_save_vws->evoSave_Button), "clicked", 
                      G_CALLBACK(evolution_save_CB), G_OBJECT(entry_buf));
     
-    evo_save_vws->hbox_evo_save = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    gtk_box_append(GTK_BOX(evo_save_vws->hbox_evo_save), evo_save_vws->evoView_Button);
-    gtk_box_append(GTK_BOX(evo_save_vws->hbox_evo_save), evo_save_vws->evoSave_Button);
+    evo_save_vws->box_evo_save = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_box_append(GTK_BOX(evo_save_vws->box_evo_save), evo_save_vws->evoView_Button);
+    gtk_box_append(GTK_BOX(evo_save_vws->box_evo_save), evo_save_vws->evoSave_Button);
     return evo_save_vws;
 }
 
 static void dealloc_evolution_save_menu(struct evolution_save_menu *evo_save_vws){
     g_object_unref(evo_save_vws->evoView_Button);
     g_object_unref(evo_save_vws->evoSave_Button);
-    g_object_unref(evo_save_vws->hbox_evo_save);
+    g_object_unref(evo_save_vws->box_evo_save);
     free(evo_save_vws);
     return;
 };
@@ -136,19 +136,18 @@ static void dealloc_evolution_save_menu(struct evolution_save_menu *evo_save_vws
 
 
 struct evolution_gtk_menu * init_evolution_menu_expander(struct kemoviewer_gl_type *kemo_gl,
-                                                         struct evolution_gtk_menu *evo_gmenu,
                                                          GtkWidget *window){
     struct evolution_gtk_menu *evo_gmenu = alloc_evoluaiton_menu();
-    evo_gmenu->evo_step_vws =   init_evoluiton_menu_vbox(kemo_sgl);
-    evo_gmenu->evo_switch_vws = init_evoluiton_switch_grid(kemo_sgl);
-    evo_gmenu->evo_save_vws =   init_evolution_save_buttons(kemo_sgl,
+    evo_gmenu->evo_step_vws =   init_evoluiton_menu_vbox(kemo_gl);
+    evo_gmenu->evo_switch_vws = init_evoluiton_switch_grid(kemo_gl);
+    evo_gmenu->evo_save_vws =   init_evolution_save_buttons(kemo_gl,
                                                             evo_gmenu->evo_step_vws,
                                                             window);
     
     GtkWidget * evo_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     gtk_box_append(GTK_BOX(evo_box), evo_gmenu->evo_switch_vws->grid_evo_switch);
     gtk_box_append(GTK_BOX(evo_box), evo_gmenu->evo_step_vws->grid_evo_step);
-    gtk_box_append(GTK_BOX(evo_box), evo_gmenu->evo_save_vws->grid_evo_save);
+    gtk_box_append(GTK_BOX(evo_box), evo_gmenu->evo_save_vws->box_evo_save);
     
     evo_gmenu->scroll_evo_menu = wrap_into_scroll_expansion_gtk4("Evolution", 360, 280,
                                                                  window, evo_box);
@@ -169,9 +168,10 @@ void activate_evolution_menu(struct kemoviewer_type *kemo_sgl,
     return;
 }
 
-void set_evolution_gtk_menu(struct evolution_gtk_menu *evo_gmenu){
+void set_evolution_gtk_menu(struct kemoviewer_gl_type *kemo_gl,
+                            struct evolution_gtk_menu *evo_gmenu){
     set_evolution_step_menu(evo_gmenu->evo_step_vws);
-    set_evolution_switchs(kemo_gl, evo_gmenu->evo_switch_vws){
+    set_evolution_switchs(kemo_gl, evo_gmenu->evo_switch_vws);
     return;
 };
 

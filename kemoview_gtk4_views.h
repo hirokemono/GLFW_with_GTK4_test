@@ -37,9 +37,7 @@ struct kemoviewer_gtk_views{
     struct fline_gtk_window_view  *fline_win_vws;
     struct tracer_gtk_window_view *tracer_win_vws;
     struct mesh_gtk_window_view   *mesh_win_vws;
-    
-    GtkWidget *itemTEvo;
-    struct evolution_gtk_menu *evo_gmenu;
+    struct evolution_gtk_menu     *evo_gmenu;
     
     GtkWidget *expander_view;
     struct view_widgets *view_menu;

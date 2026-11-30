@@ -19,8 +19,6 @@
 
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
-// #include "kemoview_gtk4_fline_selectors.h"
-// #include "kemoview_gtk4_fileselector.h"
 #include "kemoview_gtk4_Fline_menu.h"
 #include "kemoview_gtk4_PSF_selectors.h"
 #include "kemoview_gtk4_field_selectors.h"
@@ -48,13 +46,12 @@ struct fline_gtk_window_view{
 
 void replace_fline_frame(struct kemoviewer_gl_type *kemo_gl,
                          struct fline_gtk_window_view *fline_win_vws,
-//                         struct fieldline_gtk_menu *fline_gmenu,
-                         GtkWidget *itemTEvo);
+                         struct evolution_gtk_menu *evo_gmenu);
 
 void init_fline_window(struct kemoviewer_gl_type *kemo_gl,
                        struct fline_gtk_window_view *fline_win_vws,
-//                       struct fieldline_gtk_menu *fline_gmenu,
-                       GtkWidget *main_window, GtkWidget *itemTEvo);
+                       struct evolution_gtk_menu *evo_gmenu,
+                       GtkWidget *main_window);
 
 struct fline_gtk_window_view * alloc_fline_gtk_window_view(void);
 void dealloc_fline_gtk_window(struct fline_gtk_window_view *fline_win_vws);

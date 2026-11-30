@@ -46,7 +46,7 @@ struct evolution_switch_menu{
 
 /*  prototypes  */
 
-struct evolution_step_menu * init_evoluiton_menu_vbox(struct kemoviewer_type *kemo_sgl);
+struct evolution_step_menu * init_evoluiton_menu_vbox(struct kemoviewer_gl_type *kemo_gl);
 void set_evolution_step_menu(struct evolution_step_menu *evo_step_vws);
 void dealloc_evolution_step_menu(struct evolution_step_menu *evo_step_vws);
 
