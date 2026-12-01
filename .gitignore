@@ -2,6 +2,8 @@
 
 kemo_gtk4_test
 kemo_gtk4_test.* 
+kemoviewer_glfw_gtk4
+kemoviewer_glfw_gtk4.d*
 
 # Prerequisites
 *.d

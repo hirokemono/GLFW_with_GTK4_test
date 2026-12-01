@@ -245,5 +245,5 @@ clean:
 	rm -rf color_dialog_test*
 	rm -rf columnview_test_*
 	for target in $(TARGET); do \
-		(rm -fr $${target}*) \
+		(rm -fr $${target} $${target}.d*) \
 	done; \
