@@ -18,9 +18,10 @@
 #include <string.h>
 
 #include "kemoviewer_gl.h"
+#include "view_modifier_glfw.h"
+
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_main_menu.h"
-#include "view_modifier_glfw.h"
 
 /* prototypes */
 

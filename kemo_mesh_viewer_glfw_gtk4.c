@@ -182,27 +182,34 @@ void frameBufferSizeCB(GLFWwindow *window, int nx_buf, int ny_buf){
 	update_windowsize_menu(kemoview_gl, mbot->view_menu, gtk_win);
 }
 
-/* Main GTK window */
-static void kemoview_activate(GApplication *app,
-                              GApplicationCommandLine *cmdline,
-                              gpointer user_data){
+static int find_debug_option(GApplicationCommandLine *cmdline){
+    int iflag_debug = 0;
     gint argc = 0;
     gchar **argv = g_application_command_line_get_arguments (cmdline, &argc);
     
   /* Send output back to the calling process */
     g_application_command_line_print(cmdline, "Received %d arguments:\n", argc);
-    
-  for (gint i = 0; i < argc; i++){
-      g_application_command_line_print(cmdline, "  [%d]: %s\n", i, argv[i]);
+    /*
+    for (gint i = 0; i < argc; i++){
+        printf("  [%d]: %d: %s\n", i, strlen(argv[i]), argv[i]);
     }
-    g_strfreev(argv);
-    
-    int iflag_debug = 0;
+    */
     if(argc > 0){
         iflag_debug = kemoview_compare_strings(argv[1], "-d")
                     + kemoview_compare_strings(argv[1], "-debug");
     }
-    printf("iflag_debug %d\n", iflag_debug);
+    g_strfreev(argv);
+    return iflag_debug;
+}
+
+/* Main GTK window */
+static void kemoview_activate(GApplication *app,
+                              GApplicationCommandLine *cmdline,
+                              gpointer user_data){
+    int iflag_debug = find_debug_option(cmdline);
+    kemoview_set_debug_flag(iflag_debug, kemoview_gl);
+    printf("iflag_debug %d\n", kemoview_debug_flag(kemoview_gl));
+    
     mbot = alloc_kemoviewer_gtk_views(single_kemoview);
     
     gtk_win = gtk_application_window_new(GTK_APPLICATION(app));
