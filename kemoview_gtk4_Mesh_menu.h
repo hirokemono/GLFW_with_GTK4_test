@@ -36,7 +36,9 @@ struct mesh_gtk_menu{
     struct mesh_polygon_selector *polygon_select_vws;
     
     struct domain_gtk_menu       *domain_gmenu;
+//    struct node_group_menu       *node_grp_gmenu;
     struct domain_gtk_menu       *element_grp_gmenu;
+    struct domain_gtk_menu       *surface_grp_gmenu;
     
     GtkWidget *mesh_menu_box;
 };

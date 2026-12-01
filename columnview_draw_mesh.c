@@ -26,23 +26,38 @@ static void sync_kemoview_draw_mesh_from_list(GListStore *store, int iflag_group
 	return;
 };
 
+static struct kv_string *group_name_for_table(int index, int iflag_group, 
+                                              struct kemoviewer_type *kemo_sgl){
+    struct kv_string *groupname;
+    char label[64];
+    if(iflag_group == DOMAIN_FLAG){
+        sprintf(label, "Domain %d", index);
+        groupname = kemoview_init_kvstring_by_string(label);
+    }else{
+        groupname = kemoview_get_group_name(kemo_sgl, iflag_group, index);
+    };
+    return groupname;
+};
+
 static void sync_list_from_kemoview_draw_mesh(struct kemoviewer_type *kemo_sgl,
                                               int iflag_group,
                                               struct kemo_sw3c_columnview *draw_mesh_vws){
-    char label[64];
+    struct kv_string *groupname;
     int iflag_patch, iflag_grid, iflag_node;
 	int i;
     gpointer additions[1];
 	int num_list = (int) g_list_model_get_n_items(G_LIST_MODEL(draw_mesh_vws->real3_store));
     for(i=0;i<num_list;i++){
-        sprintf(label, "Domain %d", i);
+        groupname = group_name_for_table(i, iflag_group, kemo_sgl);
         iflag_patch = kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFSOLID_TOGGLE, i);
         iflag_grid =  kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFGRID_TOGGLE,  i);
         iflag_node =  kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFNOD_TOGGLE,   i);
         additions[0] = G_OBJECT(sw3c_column_item_new((float) iflag_patch, 
                                                      (float) iflag_grid,
                                                      (float) iflag_node,
-                                                     label));
+                                                     groupname->string));
+        kemoview_free_kvstring(groupname);
+        
         g_list_store_splice(draw_mesh_vws->real3_store, i, IONE, additions, IONE);
     };
     gtk_widget_queue_draw(GTK_WIDGET(draw_mesh_vws->sw3c_view_scroll));
@@ -259,17 +274,19 @@ static void bind_str_label_CB(GtkSignalListItemFactory *factory,
 /* Construct columnview */
 static GListStore *init_lightposition_list_store(int iflag_group, 
                                                  struct kemoviewer_type *kemo_sgl){
-    char label[64];
+    struct kv_string *groupname;
     float rtp[3];
     int i;
     // Create and populate custom list model
     GListStore *store = g_list_store_new(G_TYPE_OBJECT);
     for(i=0;i<kemoview_get_num_of_mesh_group(kemo_sgl, iflag_group);i++){
-        sprintf(label, "Domain %d", i);
+        groupname = group_name_for_table(i, iflag_group, kemo_sgl);
         rtp[0] = (float) kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFSOLID_TOGGLE, i);
         rtp[1] = (float) kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFGRID_TOGGLE, i);
         rtp[2] = (float) kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFNOD_TOGGLE, i);
-        g_list_store_append(store, sw3c_column_item_new(rtp[0], rtp[1], rtp[2], label));
+        g_list_store_append(store, sw3c_column_item_new(rtp[0], rtp[1], rtp[2], 
+                                                        groupname->string));
+        kemoview_free_kvstring(groupname);
     };
     return store;
 };

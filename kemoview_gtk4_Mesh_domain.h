@@ -37,12 +37,15 @@ struct domain_gtk_menu{
     struct mesh_color_menu *domain_grid_color_vws;
     struct mesh_color_menu *domain_node_color_vws;
     
+    GtkWidget *box_group_menu;
     GtkWidget *domain_menu_expander;
 };
 
 /* prototypes */
-struct domain_gtk_menu * init_gtk_domain_menu(struct kemoviewer_gl_type *kemo_gl,
-                                              int iflag_group, GtkWidget *window);
+struct domain_gtk_menu * init_gtk_domain_menu(struct kemoviewer_gl_type *kemo_gl, 
+                                              GtkWidget *window,
+                                              int iflag_group, 
+                                              const char *menu_label);
 void set_gtk_domain_menu(struct kemoviewer_gl_type *kemo_gl, 
                          struct domain_gtk_menu *domain_gmenu);
 void dealloc_domain_menu(struct domain_gtk_menu *domain_gmenu);
