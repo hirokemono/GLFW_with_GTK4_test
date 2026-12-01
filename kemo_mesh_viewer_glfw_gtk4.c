@@ -1,16 +1,14 @@
+/***********************************************************************
+ *  kemo_mesh_viewer_glfw_gtk4.c
+ *  Kemoview_Cocoa
+ *
+ *  Created by Hiroaki Matsui on Oct, 20, 2026
+ *  Copyright 2026 Dept. of Earth and Planetary Sciences,
+ *  Inst. of Science Tokyo. All rights reserved.
+ *
+ ***********************************************************************/
 
-/* kemo_gkt4_test.c */
-
-#include <math.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
-
-#include "calypso_GTK4.h"
-#include "kemoview_gtk4_main_menu.h"
-
-#include "view_modifier_glfw.h"
+#include "kemo_mesh_viewer_glfw_gtk4.h"
 
 #define NPIX_X  960
 #define NPIX_Y  800
@@ -185,8 +183,26 @@ void frameBufferSizeCB(GLFWwindow *window, int nx_buf, int ny_buf){
 }
 
 /* Main GTK window */
-static void kemoview_activate(GApplication *app, gpointer user_data)
-{
+static void kemoview_activate(GApplication *app,
+                              GApplicationCommandLine *cmdline,
+                              gpointer user_data){
+    gint argc = 0;
+    gchar **argv = g_application_command_line_get_arguments (cmdline, &argc);
+    
+  /* Send output back to the calling process */
+    g_application_command_line_print(cmdline, "Received %d arguments:\n", argc);
+    
+  for (gint i = 0; i < argc; i++){
+      g_application_command_line_print(cmdline, "  [%d]: %s\n", i, argv[i]);
+    }
+    g_strfreev(argv);
+    
+    int iflag_debug = 0;
+    if(argc > 0){
+        iflag_debug = kemoview_compare_strings(argv[1], "-d")
+                    + kemoview_compare_strings(argv[1], "-debug");
+    }
+    printf("iflag_debug %d\n", iflag_debug);
     mbot = alloc_kemoviewer_gtk_views(single_kemoview);
     
     gtk_win = gtk_application_window_new(GTK_APPLICATION(app));
@@ -295,20 +311,12 @@ int draw_mesh_kemo(int argc, char *argv[]) {
 	
     /*! GTK Initialization*/
     /* gtk_set_locale(); */
-    app = gtk_application_new("com.example.KemoViewTest", 
-                              G_APPLICATION_DEFAULT_FLAGS);
-	g_signal_connect(G_OBJECT(app), "activate", G_CALLBACK(kemoview_activate), NULL);
+    app = gtk_application_new("com.example.GTK4CalypsoView", 
+                              G_APPLICATION_HANDLES_COMMAND_LINE);
+	g_signal_connect(G_OBJECT(app), "command-line", G_CALLBACK(kemoview_activate), NULL);
     g_application_run(G_APPLICATION(app), argc, argv);
 	glfwTerminate();
     
     g_object_unref(app);
     return 0;
 };
-
-
-int main(int argc, char *argv[]){
-	int ierr = draw_mesh_kemo(argc, argv);
-	return ierr;
-};
-
-

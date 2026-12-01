@@ -36,7 +36,7 @@ FRAMEWORKS = -framework OpenGL  -framework CoreVideo  -framework IOKit -framewor
 FRAMEWORKS+= -L/opt/homebrew/opt/zlib/lib -lz
 
 
-TARGET = kemo_gtk4_test
+TARGET = kemoviewer_glfw_gtk4
 SRC = \
 kemoview_FFMPEG_encoder.c \
 render_on_GLFW.c \
@@ -120,7 +120,9 @@ kemoview_gtk4_axis_menu.c             \
 kemoview_gtk4_views.c                 \
 kemoview_gtk4_fileselector.c          \
 kemoview_gtk4_main_menu.c             \
-kemo_glfw_gtk4_test.c
+\
+kemo_mesh_viewer_glfw_gtk4.c          \
+kemoviewer_glfw_gtk4.c
 
 SRC_CV3 = \
 calypso_GTK4.c \
