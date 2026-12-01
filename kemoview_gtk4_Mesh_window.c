@@ -49,6 +49,8 @@ void init_mesh_window(struct kemoviewer_gl_type *kemo_gl,
     mesh_win_vws->meshWin = gtk_window_new();
     gtk_window_set_title(GTK_WINDOW(mesh_win_vws->meshWin), "Mesh");
     gtk_widget_set_size_request(mesh_win_vws->meshWin, 150, -1);
+    g_signal_connect(mesh_win_vws->meshWin, "close-request",
+                     G_CALLBACK(close_mesh_CB), mesh_win_vws->meshWin);
     
     mesh_win_vws->mesh_frame = set_mesh_menu_box(kemo_gl, mesh_win_vws);
     gtk_widget_set_margin_top(mesh_win_vws->mesh_frame,    5);
