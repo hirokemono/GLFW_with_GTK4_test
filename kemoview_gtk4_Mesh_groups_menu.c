@@ -1,5 +1,5 @@
 /***********************************************************************
- *  kemoview_gtk4_Mesh_domain.c
+ *  kemoview_gtk4_Mesh_groups_menu.c
  *  Kemoview_Cocoa
  *
  *  Created by Hiroaki Matsui on Oct, 20, 2026
@@ -8,7 +8,7 @@
  *
  ***********************************************************************/
 
-#include "kemoview_gtk4_Mesh_domain.h"
+#include "kemoview_gtk4_Mesh_groups_menu.h"
 
 static struct domain_gtk_menu * alloc_domain_menu(int iflag_group){
     struct domain_gtk_menu *domain_gmenu;

@@ -92,7 +92,7 @@ kemoview_gtk4_Mesh_color_menu.c       \
 kemoview_gtk4_Mesh_color_sel.c        \
 kemoview_gtk4_Mesh_polygon_sel.c      \
 kemoview_gtk4_Mesh_draw_all.c         \
-kemoview_gtk4_Mesh_domain.c           \
+kemoview_gtk4_Mesh_groups_menu.c      \
 kemoview_gtk4_Mesh_menu.c             \
 kemoview_gtk4_Mesh_window.c           \
 kemoview_gtk4_evo_step_menu.c         \
