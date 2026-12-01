@@ -123,9 +123,9 @@ GtkWidget * init_eye_position_frame(struct kemoviewer_gl_type *kemo_gl,
                                     struct view_widgets *view_menu){
     GtkWidget *Frame_eye;
     
-    view_menu->adj_eye_x = gtk_adjustment_new(0.0, -1000.0, 1000.0, 1., 1., 0.0);
-    view_menu->adj_eye_y = gtk_adjustment_new(0.0, -1000.0, 1000.0, 1., 1., 0.0);
-    view_menu->adj_eye_z = gtk_adjustment_new(0.0, -1000.0, 1000.0, 1., 1., 0.0);
+    view_menu->adj_eye_x = gtk_adjustment_new(0.0, -1000.0, 1000.0, 0.1, 1., 0.0);
+    view_menu->adj_eye_y = gtk_adjustment_new(0.0, -1000.0, 1000.0, 0.1, 1., 0.0);
+    view_menu->adj_eye_z = gtk_adjustment_new(0.0, -1000.0, 1000.0, 0.1, 1., 0.0);
     
     view_menu->spin_eye_x = gtk_spin_button_new(GTK_ADJUSTMENT(view_menu->adj_eye_x), 0, 3);
     g_signal_connect(view_menu->spin_eye_x, "value-changed", 

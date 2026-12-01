@@ -179,6 +179,8 @@ void init_tracer_window(struct kemoviewer_gl_type *kemo_gl,
     tracer_win_vws->tracerWin = gtk_window_new();
     gtk_window_set_title(GTK_WINDOW(tracer_win_vws->tracerWin), "Tracer");
     gtk_widget_set_size_request(tracer_win_vws->tracerWin, 150, -1);
+    g_signal_connect(tracer_win_vws->tracerWin, "close-request",
+                     G_CALLBACK(close_tracer_CB), NULL);
     
     tracer_win_vws->tracer_frame = init_tracer_frame(kemo_gl, tracer_win_vws, evo_gmenu);
     gtk_widget_set_margin_top(tracer_win_vws->tracer_frame,    5);

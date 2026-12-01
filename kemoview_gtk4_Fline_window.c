@@ -178,6 +178,8 @@ void init_fline_window(struct kemoviewer_gl_type *kemo_gl,
     fline_win_vws->flineWin = gtk_window_new();
     gtk_window_set_title(GTK_WINDOW(fline_win_vws->flineWin), "Fieldline");
     gtk_widget_set_size_request(fline_win_vws->flineWin, 150, -1);
+    g_signal_connect(fline_win_vws->flineWin, "close-request",
+                     G_CALLBACK(close_fline_CB), NULL);
     
     fline_win_vws->fline_frame = init_fline_frame(kemo_gl, fline_win_vws, evo_gmenu);
     gtk_widget_set_margin_top(fline_win_vws->fline_frame,    5);

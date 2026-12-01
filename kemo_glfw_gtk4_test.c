@@ -190,6 +190,7 @@ static void kemoview_activate(GApplication *app, gpointer user_data)
     mbot = alloc_kemoviewer_gtk_views(single_kemoview);
     
     gtk_win = gtk_application_window_new(GTK_APPLICATION(app));
+    gtk_window_set_title(GTK_WINDOW(gtk_win), "CalypsoView");
     g_signal_connect(G_OBJECT(gtk_win), "destroy",
                      G_CALLBACK(gtkWindowclose_CB), NULL);
     g_signal_connect(G_OBJECT(gtk_win), "notify::is-active", 
