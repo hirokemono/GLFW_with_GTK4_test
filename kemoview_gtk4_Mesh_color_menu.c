@@ -15,9 +15,16 @@ const char * const hd_group =                "Color by group";  //   REVERSE_POL
 const char * const hd_single_meshcolor =     "Single color";    //   SINGLE_COLOR
 const char * const hd_white_meshcolor =      "White";           //   WHITE_SURFACE
 
+const char * const hd_black_gridcolor =      "Black";           //   BLACK_LINE
+
 const char * const mesh_color_mode_list[] = {hd_domain,
                                              hd_group,
                                              hd_white_meshcolor,
+                                             hd_single_meshcolor,
+                                             NULL};
+const char * const grid_color_mode_list[] = {hd_domain,
+                                             hd_group,
+                                             hd_black_gridcolor,
                                              hd_single_meshcolor,
                                              NULL};
 
@@ -45,6 +52,8 @@ static int find_selected_mesh_color_mode(const char *text){
         id_mode = SINGLE_COLOR;
     }else if(kemoview_compare_string((int) strlen(text), text, hd_white_meshcolor) >  0){
         id_mode = WHITE_SURFACE;
+    }else if(kemoview_compare_string((int) strlen(text), text, hd_black_gridcolor) >  0){
+        id_mode = BLACK_LINE;
     }else{
         id_mode = DOMAIN_COLOR;
     };
@@ -55,14 +64,15 @@ static int find_selected_mesh_color_mode(const char *text){
 
 static void set_mesh_color_mode_button(int id_color_mode, 
                                        struct kemoviewer_gl_type *kemo_gl,
-                                       int iflag_group,
                                        int selected_type, 
                                        GtkWidget *color_sel_dropdown){
     if      (id_color_mode == DOMAIN_COLOR){
 		gtk_drop_down_set_selected(GTK_DROP_DOWN(color_sel_dropdown), 0);
     }else if(id_color_mode == GROUP_COLOR){
 		gtk_drop_down_set_selected(GTK_DROP_DOWN(color_sel_dropdown), 1);
-    }else if(id_color_mode == WHITE_SURFACE){
+    }else if(id_color_mode == WHITE_SURFACE && selected_type != SURFGRID_TOGGLE){
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(color_sel_dropdown), 2);
+    }else if(id_color_mode == BLACK_LINE &&    selected_type == SURFGRID_TOGGLE){
 		gtk_drop_down_set_selected(GTK_DROP_DOWN(color_sel_dropdown), 2);
     }else if(id_color_mode == SINGLE_COLOR){
 		gtk_drop_down_set_selected(GTK_DROP_DOWN(color_sel_dropdown), 3);
@@ -112,8 +122,6 @@ static GtkWidget * init_mesh_color_mode_button(struct kemoviewer_gl_type *kemo_g
     return color_sel_dropdown;
 }
 
-
-
 static void set_mesh_single_color_CB(GObject    *object,
                                      GParamSpec *pspec,
                                      gpointer    user_data){
@@ -153,12 +161,17 @@ static GtkWidget * init_mesh_color_cell(struct kemoviewer_gl_type *kemo_gl,
 }
 
 struct mesh_color_menu * init_mesh_color_menu_box(struct kemoviewer_gl_type *kemo_gl,
-                                                  char *menu_label,
                                                   int *iflag_group,
                                                   int selected_type){
     struct mesh_color_menu *mesh_color_menu_vws = alloc_mesh_color_menu(selected_type);
     
-    GtkStringList *polygon_side_model = gtk_string_list_new(mesh_color_mode_list);
+    GtkStringList *polygon_side_model;
+    if(selected_type == SURFGRID_TOGGLE){
+        polygon_side_model = gtk_string_list_new(grid_color_mode_list);
+    }else{
+        polygon_side_model = gtk_string_list_new(mesh_color_mode_list);
+    };
+    
     mesh_color_menu_vws->color_sel_dropdown
             = init_mesh_color_mode_button(kemo_gl, iflag_group, 
                                           &mesh_color_menu_vws->selected_type,
@@ -167,11 +180,6 @@ struct mesh_color_menu * init_mesh_color_menu_box(struct kemoviewer_gl_type *kem
     
     mesh_color_menu_vws->color_pick_cell = init_mesh_color_cell(kemo_gl, iflag_group, 
                                                                 &mesh_color_menu_vws->selected_type);
-    
-    mesh_color_menu_vws->color_sel_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(mesh_color_menu_vws->color_sel_box), gtk_label_new(menu_label));
-    gtk_box_append(GTK_BOX(mesh_color_menu_vws->color_sel_box), mesh_color_menu_vws->color_sel_dropdown);
-    gtk_box_append(GTK_BOX(mesh_color_menu_vws->color_sel_box), mesh_color_menu_vws->color_pick_cell);
     return mesh_color_menu_vws;
 }
 
@@ -179,9 +187,9 @@ void set_mesh_color_menu(struct kemoviewer_gl_type *kemo_gl, int iflag_group,
                          struct mesh_color_menu *mesh_color_menu_vws){
     int id_mode = kemoview_get_mesh_color_flag(kemo_gl->kemoview_data, iflag_group,
                                                mesh_color_menu_vws->selected_type);
-    set_mesh_color_mode_button(id_mode, kemo_gl, iflag_group,
+    set_mesh_color_mode_button(id_mode, kemo_gl,
                                mesh_color_menu_vws->selected_type,
-                               mesh_color_menu_vws->color_pick_cell);
+                               mesh_color_menu_vws->color_sel_dropdown);
     
     float color[4];
     GdkRGBA mesh_rgba;
@@ -189,7 +197,7 @@ void set_mesh_color_menu(struct kemoviewer_gl_type *kemo_gl, int iflag_group,
                                  mesh_color_menu_vws->selected_type, 
                                  color);
     set_RGB_to_GTK(color, &mesh_rgba);
-    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(mesh_color_menu_vws->color_sel_dropdown),
+    gtk_color_dialog_button_set_rgba(GTK_COLOR_DIALOG_BUTTON(mesh_color_menu_vws->color_pick_cell),
                                      &mesh_rgba);
     return;
 }
@@ -197,7 +205,6 @@ void set_mesh_color_menu(struct kemoviewer_gl_type *kemo_gl, int iflag_group,
 void dealloc_mesh_color_menu(struct mesh_color_menu *mesh_color_menu_vws){
     g_object_unref(mesh_color_menu_vws->color_sel_dropdown);
     g_object_unref(mesh_color_menu_vws->color_pick_cell);
-    g_object_unref(mesh_color_menu_vws->color_sel_box);
     free(mesh_color_menu_vws);
     return;
 }

@@ -38,21 +38,17 @@ static void set_domain_opacity_CB(GtkWidget *entry, gpointer user_data)
 	return;
 }
 
-static GtkWidget * init_domain_opacity_box(struct kemoviewer_gl_type *kemo_gl,
-                                           struct domain_gtk_menu *domain_gmenu){
+static GtkWidget * init_domain_opacity_box(struct kemoviewer_gl_type *kemo_gl, int *iflag_group){
+    GtkWidget *spin_patch_opacity;
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "group_flag",  (gpointer) &domain_gmenu->iflag_group);
+    g_object_set_data(G_OBJECT(entry_buf), "group_flag",  (gpointer) iflag_group);
     
     GtkAdjustment *adj_opacity2 = gtk_adjustment_new(1.0, 0.0, 1.0, 0.01, 0.01, 0.0);
-    domain_gmenu->spin_patch_opacity = gtk_spin_button_new(GTK_ADJUSTMENT(adj_opacity2), 0, 2);
-    g_signal_connect(G_OBJECT(domain_gmenu->spin_patch_opacity), "value-changed",
+    spin_patch_opacity = gtk_spin_button_new(GTK_ADJUSTMENT(adj_opacity2), 0, 2);
+    g_signal_connect(G_OBJECT(spin_patch_opacity), "value-changed",
                      G_CALLBACK(set_domain_opacity_CB), G_OBJECT(entry_buf));
-    
-    GtkWidget *hbox_opacity = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(hbox_opacity), gtk_label_new("Patch opacity"));
-    gtk_box_append(GTK_BOX(hbox_opacity), domain_gmenu->spin_patch_opacity);
-    return hbox_opacity;
+    return spin_patch_opacity;
 }
 
 void set_gtk_domain_opacity(struct kemoviewer_gl_type *kemo_gl,
@@ -85,27 +81,45 @@ struct domain_gtk_menu * init_gtk_domain_menu(struct kemoviewer_gl_type *kemo_gl
     struct domain_gtk_menu *domain_gmenu = alloc_domain_menu(iflag_group);
     
     GtkWidget *scrool_draw = init_draw_domain_scloolbox(kemo_gl, window, domain_gmenu);
-    domain_gmenu->domain_patch_color_vws = init_mesh_color_menu_box(kemo_gl, "Patch color",
+    domain_gmenu->domain_patch_color_vws = init_mesh_color_menu_box(kemo_gl,
                                                                     &domain_gmenu->iflag_group,
                                                                     SURFSOLID_TOGGLE);
-    domain_gmenu->domain_grid_color_vws =  init_mesh_color_menu_box(kemo_gl, "Grid color",
+    domain_gmenu->domain_grid_color_vws =  init_mesh_color_menu_box(kemo_gl,
                                                                     &domain_gmenu->iflag_group,
                                                                     SURFGRID_TOGGLE);
-    domain_gmenu->domain_node_color_vws =  init_mesh_color_menu_box(kemo_gl, "Node color",
+    domain_gmenu->domain_node_color_vws =  init_mesh_color_menu_box(kemo_gl,
                                                                     &domain_gmenu->iflag_group,
                                                                     SURFNOD_TOGGLE);
-    GtkWidget *hbox_opacity = init_domain_opacity_box(kemo_gl, domain_gmenu);
+    domain_gmenu->spin_patch_opacity = init_domain_opacity_box(kemo_gl,
+                                                               &domain_gmenu->iflag_group);
     
+    GtkWidget *grid_color_sel = gtk_grid_new();
+    gtk_grid_attach(GTK_GRID(grid_color_sel), gtk_label_new("Patch opacity: "), 0, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_color_sel), domain_gmenu->spin_patch_opacity, 1, 0, 1, 1);
+    
+    gtk_grid_attach(GTK_GRID(grid_color_sel), gtk_label_new("Patch color: "),   0, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_color_sel), 
+                    domain_gmenu->domain_patch_color_vws->color_sel_dropdown,   1, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_color_sel), 
+                    domain_gmenu->domain_patch_color_vws->color_pick_cell,      2, 1, 1, 1);
+    
+    gtk_grid_attach(GTK_GRID(grid_color_sel), gtk_label_new("Grid color: "),    0, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_color_sel), 
+                    domain_gmenu->domain_grid_color_vws->color_sel_dropdown,    1, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_color_sel), 
+                    domain_gmenu->domain_grid_color_vws->color_pick_cell,       2, 2, 1, 1);
+    
+    gtk_grid_attach(GTK_GRID(grid_color_sel), gtk_label_new("Node color: "),    0, 3, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_color_sel), 
+                    domain_gmenu->domain_node_color_vws->color_sel_dropdown,    1, 3, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_color_sel), 
+                    domain_gmenu->domain_node_color_vws->color_pick_cell,       2, 3, 1, 1);
     
     GtkWidget *domain_menu_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_box_append(GTK_BOX(domain_menu_box), scrool_draw);
+    gtk_box_append(GTK_BOX(domain_menu_box), grid_color_sel);
     
-    gtk_box_append(GTK_BOX(domain_menu_box), hbox_opacity);
-    gtk_box_append(GTK_BOX(domain_menu_box), domain_gmenu->domain_patch_color_vws->color_sel_box);
-    gtk_box_append(GTK_BOX(domain_menu_box), domain_gmenu->domain_grid_color_vws->color_sel_box);
-    gtk_box_append(GTK_BOX(domain_menu_box), domain_gmenu->domain_node_color_vws->color_sel_box);
-    
-    domain_gmenu->domain_menu_expander = wrap_into_scroll_expansion_gtk4("Subdomains", 360, 420,
+    domain_gmenu->domain_menu_expander = wrap_into_scroll_expansion_gtk4("Subdomains", 480, 480,
                                                                          window, domain_menu_box);
     return domain_gmenu;
 }

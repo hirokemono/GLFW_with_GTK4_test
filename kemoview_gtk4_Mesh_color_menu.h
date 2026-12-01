@@ -29,12 +29,10 @@ struct mesh_color_menu{
     
     GtkWidget *color_sel_dropdown;
     GtkWidget *color_pick_cell;
-    GtkWidget *color_sel_box;
 };
 
 /* protypes */
 struct mesh_color_menu * init_mesh_color_menu_box(struct kemoviewer_gl_type *kemo_gl,
-                                                  char *menu_label,
                                                   int *iflag_group,
                                                   int selected_type);
 void set_mesh_color_menu(struct kemoviewer_gl_type *kemo_gl, int iflag_group,
