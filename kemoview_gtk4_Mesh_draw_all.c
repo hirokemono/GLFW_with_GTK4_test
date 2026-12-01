@@ -158,19 +158,6 @@ struct show_all_gtk_menu * init_show_all_mesh_menu(struct kemoviewer_gl_type *ke
     return show_all_vws;
 }
 
-struct show_all_gtk_menu * init_show_all_node_menu(struct kemoviewer_gl_type *kemo_gl,
-                                                   int *iflag_group,
-                                                   struct kemo_sw3c_columnview *draw_mesh_vws){
-    struct show_all_gtk_menu *show_all_vws = init_show_all_mesh_menu(kemo_gl, iflag_group,
-                                                                     draw_mesh_vws);
-    
-    gtk_widget_set_visible(show_all_vws->button_draw_patch, FALSE);
-    gtk_widget_set_visible(show_all_vws->button_draw_grid,  FALSE);
-    gtk_widget_set_visible(show_all_vws->button_hide_patch, FALSE);
-    gtk_widget_set_visible(show_all_vws->button_hide_grid,  FALSE);
-    return show_all_vws;
-}
-
 void dealloc_show_all_mesh_menu(struct show_all_gtk_menu *show_all_vws){
     g_object_unref(show_all_vws->button_draw_patch);
     g_object_unref(show_all_vws->button_draw_grid);

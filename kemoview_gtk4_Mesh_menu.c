@@ -157,8 +157,8 @@ struct mesh_gtk_menu * init_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
     mesh_gmenu->polygon_select_vws = init_polygon_select_views(kemo_gl);
     mesh_gmenu->domain_gmenu =       init_gtk_mesh_group_menu(kemo_gl, window, 
                                                               DOMAIN_FLAG, "Subdomains");
-//    mesh_gmenu->node_grp_gmenu =  init_gtk_node_group_menu(kemo_gl, window, 
-//                                                           NODE_GRP_FLAG, "Node group");
+    mesh_gmenu->node_grp_gmenu =     init_gtk_node_group_menu(kemo_gl, window, 
+                                                              NODE_GRP_FLAG, "Node group");
     mesh_gmenu->element_grp_gmenu =  init_gtk_mesh_group_menu(kemo_gl, window, 
                                                               ELEM_GRP_FLAG, "Element group");
     mesh_gmenu->surface_grp_gmenu =  init_gtk_mesh_group_menu(kemo_gl, window, 
@@ -166,7 +166,7 @@ struct mesh_gtk_menu * init_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
     
     mesh_gmenu->mesh_menu_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), mesh_gmenu->domain_gmenu->group_expander);
-//    gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), mesh_gmenu->node_grp_gmenu->node_grp_expander);
+    gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), mesh_gmenu->node_grp_gmenu->nod_grp_expander);
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), mesh_gmenu->element_grp_gmenu->group_expander);
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), mesh_gmenu->surface_grp_gmenu->group_expander);
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box),
@@ -190,7 +190,7 @@ void set_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
     set_mesh_color_dropdown(kemo_gl, mesh_gmenu->mesh_color_vws);
     set_polygon_select_dropdown(kemo_gl, mesh_gmenu->polygon_select_vws);
     set_gtk_mesh_group_menu(kemo_gl, mesh_gmenu->domain_gmenu);
-//    set_node_group_menu(kemo_gl, mesh_gmenu->node_grp_gmenu);
+    set_gtk_node_group_menu(kemo_gl, mesh_gmenu->node_grp_gmenu);
     set_gtk_mesh_group_menu(kemo_gl, mesh_gmenu->element_grp_gmenu);
     set_gtk_mesh_group_menu(kemo_gl, mesh_gmenu->surface_grp_gmenu);
 };
@@ -199,7 +199,7 @@ void dealloc_mesh_menu(struct mesh_gtk_menu *mesh_gmenu){
     dealloc_mesh_color_views(mesh_gmenu->mesh_color_vws);
     dealloc_mesh_polygon_selector(mesh_gmenu->polygon_select_vws);
     dealloc_mesh_group_menu(mesh_gmenu->domain_gmenu);
-//    dealloc_mesh_group_menu(mesh_gmenu->node_grp_gmenu);
+    dealloc_node_group_menu(mesh_gmenu->node_grp_gmenu);
     dealloc_mesh_group_menu(mesh_gmenu->element_grp_gmenu);
     dealloc_mesh_group_menu(mesh_gmenu->surface_grp_gmenu);
     

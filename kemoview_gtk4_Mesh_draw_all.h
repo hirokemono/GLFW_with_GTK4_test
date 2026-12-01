@@ -39,10 +39,10 @@ struct show_all_gtk_menu{
 };
 
 /* prototypes */
+void set_draw_all_mesh_flags(int iflag, int iflag_group, int selected,
+                             struct kemoviewer_type *kemoviewer);
+
 struct show_all_gtk_menu * init_show_all_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
-                                                   int *iflag_group,
-                                                   struct kemo_sw3c_columnview *draw_mesh_vws);
-struct show_all_gtk_menu * init_show_all_node_menu(struct kemoviewer_gl_type *kemo_gl,
                                                    int *iflag_group,
                                                    struct kemo_sw3c_columnview *draw_mesh_vws);
 

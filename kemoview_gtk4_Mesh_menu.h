@@ -24,6 +24,7 @@
 #include "kemoview_gtk4_Mesh_color_sel.h"
 #include "kemoview_gtk4_Mesh_polygon_sel.h"
 #include "kemoview_gtk4_Mesh_groups_menu.h"
+#include "kemoview_gtk4_Node_group_menu.h"
 
 struct mesh_gtk_menu{
     GtkWidget *spin_dist;
@@ -36,7 +37,7 @@ struct mesh_gtk_menu{
     struct mesh_polygon_selector *polygon_select_vws;
     
     struct mesh_group_menu       *domain_gmenu;
-//    struct node_group_menu       *node_grp_gmenu;
+    struct node_group_menu       *node_grp_gmenu;
     struct mesh_group_menu       *element_grp_gmenu;
     struct mesh_group_menu       *surface_grp_gmenu;
     

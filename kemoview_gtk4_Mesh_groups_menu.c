@@ -11,14 +11,14 @@
 #include "kemoview_gtk4_Mesh_groups_menu.h"
 
 static struct mesh_group_menu * alloc_mesh_group_menu(int iflag_group){
-    struct mesh_group_menu *domain_gmenu;
-    domain_gmenu = (struct mesh_group_menu *) malloc(sizeof(struct mesh_group_menu));
-    if (domain_gmenu == NULL) {
+    struct mesh_group_menu *group_gmenu;
+    group_gmenu = (struct mesh_group_menu *) malloc(sizeof(struct mesh_group_menu));
+    if (group_gmenu == NULL) {
         printf("malloc error for mesh_group_menu \n");
         exit(0);
     }
-    domain_gmenu->iflag_group = iflag_group;
-    return domain_gmenu;
+    group_gmenu->iflag_group = iflag_group;
+    return group_gmenu;
 };
 
 static void set_group_opacity_CB(GtkWidget *entry, gpointer user_data)
@@ -52,26 +52,26 @@ static GtkWidget * init_group_opacity_box(struct kemoviewer_gl_type *kemo_gl, in
 }
 
 void set_mesh_group_opacity(struct kemoviewer_gl_type *kemo_gl,
-                            struct mesh_group_menu *domain_gmenu){
+                            struct mesh_group_menu *group_gmenu){
     float color4[4];
     kemoview_get_mesh_color_code(kemo_gl->kemoview_data,
-                                 domain_gmenu->iflag_group,
+                                 group_gmenu->iflag_group,
                                  SURFSOLID_TOGGLE, color4);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(domain_gmenu->spin_patch_opacity),
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(group_gmenu->spin_patch_opacity),
                               (double) color4[3]);
     return;
 }
 
 static GtkWidget * init_draw_mesh_group_box(struct kemoviewer_gl_type *kemo_gl,
                                             GtkWidget *window,
-                                            struct mesh_group_menu *domain_gmenu){
-    domain_gmenu->draw_group_vws = init_draw_mesh_list_box(kemo_gl, &domain_gmenu->iflag_group, window);
-    domain_gmenu->all_group_vws =  init_show_all_mesh_menu(kemo_gl, &domain_gmenu->iflag_group,
-                                                           domain_gmenu->draw_group_vws);
+                                            struct mesh_group_menu *group_gmenu){
+    group_gmenu->draw_group_vws = init_draw_mesh_list_box(kemo_gl, &group_gmenu->iflag_group, window);
+    group_gmenu->all_group_vws =  init_show_all_mesh_menu(kemo_gl, &group_gmenu->iflag_group,
+                                                          group_gmenu->draw_group_vws);
     
     GtkWidget *draw_domain_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-    gtk_box_append(GTK_BOX(draw_domain_box), domain_gmenu->draw_group_vws->sw3c_view_scroll);
-    gtk_box_append(GTK_BOX(draw_domain_box), domain_gmenu->all_group_vws->show_all_box);
+    gtk_box_append(GTK_BOX(draw_domain_box), group_gmenu->draw_group_vws->sw3c_view_scroll);
+    gtk_box_append(GTK_BOX(draw_domain_box), group_gmenu->all_group_vws->show_all_box);
     
     return wrap_into_scrollbox_gtk4(480, 320, draw_domain_box);
 }
@@ -80,71 +80,71 @@ struct mesh_group_menu * init_gtk_mesh_group_menu(struct kemoviewer_gl_type *kem
                                                   GtkWidget *window,
                                                   int iflag_group, 
                                                   const char *menu_label){
-    struct mesh_group_menu *domain_gmenu = alloc_mesh_group_menu(iflag_group);
+    struct mesh_group_menu *group_gmenu = alloc_mesh_group_menu(iflag_group);
     
-    GtkWidget *scrool_draw = init_draw_mesh_group_box(kemo_gl, window, domain_gmenu);
-    domain_gmenu->patch_color_vws = init_mesh_color_menu_box(kemo_gl,
-                                                             &domain_gmenu->iflag_group,
-                                                             SURFSOLID_TOGGLE);
-    domain_gmenu->grid_color_vws =  init_mesh_color_menu_box(kemo_gl,
-                                                             &domain_gmenu->iflag_group,
-                                                             SURFGRID_TOGGLE);
-    domain_gmenu->node_color_vws =  init_mesh_color_menu_box(kemo_gl,
-                                                             &domain_gmenu->iflag_group,
-                                                             SURFNOD_TOGGLE);
-    domain_gmenu->spin_patch_opacity = init_group_opacity_box(kemo_gl,
-                                                              &domain_gmenu->iflag_group);
+    GtkWidget *scrool_draw = init_draw_mesh_group_box(kemo_gl, window, group_gmenu);
+    group_gmenu->patch_color_vws = init_mesh_color_menu_box(kemo_gl,
+                                                            &group_gmenu->iflag_group,
+                                                            SURFSOLID_TOGGLE);
+    group_gmenu->grid_color_vws =  init_mesh_color_menu_box(kemo_gl,
+                                                            &group_gmenu->iflag_group,
+                                                            SURFGRID_TOGGLE);
+    group_gmenu->node_color_vws =  init_mesh_color_menu_box(kemo_gl,
+                                                            &group_gmenu->iflag_group,
+                                                            SURFNOD_TOGGLE);
+    group_gmenu->spin_patch_opacity = init_group_opacity_box(kemo_gl,
+                                                             &group_gmenu->iflag_group);
     
     GtkWidget *grid_color_sel = gtk_grid_new();
     gtk_grid_attach(GTK_GRID(grid_color_sel), gtk_label_new("Patch opacity: "), 0, 0, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid_color_sel), domain_gmenu->spin_patch_opacity, 1, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_color_sel), group_gmenu->spin_patch_opacity, 1, 0, 1, 1);
     
     gtk_grid_attach(GTK_GRID(grid_color_sel), gtk_label_new("Patch color: "),   0, 1, 1, 1);
     gtk_grid_attach(GTK_GRID(grid_color_sel), 
-                    domain_gmenu->patch_color_vws->color_sel_dropdown,   1, 1, 1, 1);
+                    group_gmenu->patch_color_vws->color_sel_dropdown,           1, 1, 1, 1);
     gtk_grid_attach(GTK_GRID(grid_color_sel), 
-                    domain_gmenu->patch_color_vws->color_pick_cell,      2, 1, 1, 1);
+                    group_gmenu->patch_color_vws->color_pick_cell,              2, 1, 1, 1);
     
     gtk_grid_attach(GTK_GRID(grid_color_sel), gtk_label_new("Grid color: "),    0, 2, 1, 1);
     gtk_grid_attach(GTK_GRID(grid_color_sel), 
-                    domain_gmenu->grid_color_vws->color_sel_dropdown,    1, 2, 1, 1);
+                    group_gmenu->grid_color_vws->color_sel_dropdown,            1, 2, 1, 1);
     gtk_grid_attach(GTK_GRID(grid_color_sel), 
-                    domain_gmenu->grid_color_vws->color_pick_cell,       2, 2, 1, 1);
+                    group_gmenu->grid_color_vws->color_pick_cell,               2, 2, 1, 1);
     
     gtk_grid_attach(GTK_GRID(grid_color_sel), gtk_label_new("Node color: "),    0, 3, 1, 1);
     gtk_grid_attach(GTK_GRID(grid_color_sel), 
-                    domain_gmenu->node_color_vws->color_sel_dropdown,    1, 3, 1, 1);
+                    group_gmenu->node_color_vws->color_sel_dropdown,            1, 3, 1, 1);
     gtk_grid_attach(GTK_GRID(grid_color_sel), 
-                    domain_gmenu->node_color_vws->color_pick_cell,       2, 3, 1, 1);
+                    group_gmenu->node_color_vws->color_pick_cell,               2, 3, 1, 1);
     
     GtkWidget *box_group_menu = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_box_append(GTK_BOX(box_group_menu), scrool_draw);
     gtk_box_append(GTK_BOX(box_group_menu), grid_color_sel);
     
-    domain_gmenu->group_expander = wrap_into_scroll_expansion_gtk4(menu_label, 480, 480,
-                                                                   window, box_group_menu);
-    return domain_gmenu;
+    group_gmenu->group_expander = wrap_into_scroll_expansion_gtk4(menu_label, 480, 480,
+                                                                  window, box_group_menu);
+    return group_gmenu;
 }
 
 void set_gtk_mesh_group_menu(struct kemoviewer_gl_type *kemo_gl,
-                             struct mesh_group_menu *domain_gmenu){
-    set_mesh_color_menu(kemo_gl, domain_gmenu->iflag_group, domain_gmenu->patch_color_vws);
-    set_mesh_color_menu(kemo_gl, domain_gmenu->iflag_group, domain_gmenu->grid_color_vws);
-    set_mesh_color_menu(kemo_gl, domain_gmenu->iflag_group, domain_gmenu->node_color_vws);
+                             struct mesh_group_menu *group_gmenu){
+    set_mesh_color_menu(kemo_gl, group_gmenu->iflag_group, group_gmenu->patch_color_vws);
+    set_mesh_color_menu(kemo_gl, group_gmenu->iflag_group, group_gmenu->grid_color_vws);
+    set_mesh_color_menu(kemo_gl, group_gmenu->iflag_group, group_gmenu->node_color_vws);
     
-    set_mesh_group_opacity(kemo_gl, domain_gmenu);
+    set_mesh_group_opacity(kemo_gl, group_gmenu);
 }
 
-void dealloc_mesh_group_menu(struct mesh_group_menu *domain_gmenu){
-    dealloc_show_all_mesh_menu(domain_gmenu->all_group_vws);
+void dealloc_mesh_group_menu(struct mesh_group_menu *group_gmenu){
+    dealloc_show_all_mesh_menu(group_gmenu->all_group_vws);
     
-    g_object_unref(domain_gmenu->spin_patch_opacity);
-    dealloc_mesh_color_menu(domain_gmenu->patch_color_vws);
-    dealloc_mesh_color_menu(domain_gmenu->grid_color_vws);
-    dealloc_mesh_color_menu(domain_gmenu->node_color_vws);
-    dealloc_kemo_sw3c_columnview(domain_gmenu->draw_group_vws);
+    g_object_unref(group_gmenu->spin_patch_opacity);
+    dealloc_mesh_color_menu(group_gmenu->patch_color_vws);
+    dealloc_mesh_color_menu(group_gmenu->grid_color_vws);
+    dealloc_mesh_color_menu(group_gmenu->node_color_vws);
+    dealloc_kemo_sw3c_columnview(group_gmenu->draw_group_vws);
     
-    g_object_unref(domain_gmenu->group_expander);
-    free(domain_gmenu);
+    g_object_unref(group_gmenu->group_expander);
+    free(group_gmenu);
     return;
 };

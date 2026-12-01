@@ -46,19 +46,17 @@ static void sync_list_from_kemoview_draw_mesh(struct kemoviewer_type *kemo_sgl,
     int iflag_patch, iflag_grid, iflag_node;
 	int i;
     gpointer additions[1];
-	int num_list = (int) g_list_model_get_n_items(G_LIST_MODEL(draw_mesh_vws->real3_store));
+	int num_list = (int) g_list_model_get_n_items(G_LIST_MODEL(draw_mesh_vws->sw3c_store));
     for(i=0;i<num_list;i++){
         groupname = group_name_for_table(i, iflag_group, kemo_sgl);
         iflag_patch = kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFSOLID_TOGGLE, i);
         iflag_grid =  kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFGRID_TOGGLE,  i);
         iflag_node =  kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFNOD_TOGGLE,   i);
-        additions[0] = G_OBJECT(sw3c_column_item_new((float) iflag_patch, 
-                                                     (float) iflag_grid,
-                                                     (float) iflag_node,
+        additions[0] = G_OBJECT(sw3c_column_item_new(iflag_patch, iflag_grid, iflag_node,
                                                      groupname->string));
         kemoview_free_kvstring(groupname);
         
-        g_list_store_splice(draw_mesh_vws->real3_store, i, IONE, additions, IONE);
+        g_list_store_splice(draw_mesh_vws->sw3c_store, i, IONE, additions, IONE);
     };
     gtk_widget_queue_draw(GTK_WIDGET(draw_mesh_vws->sw3c_view_scroll));
     return;
@@ -272,28 +270,28 @@ static void bind_str_label_CB(GtkSignalListItemFactory *factory,
  * ========================================================================= */
 
 /* Construct columnview */
-static GListStore *init_lightposition_list_store(int iflag_group, 
-                                                 struct kemoviewer_type *kemo_sgl){
+static GListStore *init_mesh_group_list_store(int iflag_group, 
+                                              struct kemoviewer_type *kemo_sgl){
     struct kv_string *groupname;
-    float rtp[3];
+    int iflag_patch, iflag_grid, iflag_node;
     int i;
     // Create and populate custom list model
     GListStore *store = g_list_store_new(G_TYPE_OBJECT);
     for(i=0;i<kemoview_get_num_of_mesh_group(kemo_sgl, iflag_group);i++){
         groupname = group_name_for_table(i, iflag_group, kemo_sgl);
-        rtp[0] = (float) kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFSOLID_TOGGLE, i);
-        rtp[1] = (float) kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFGRID_TOGGLE, i);
-        rtp[2] = (float) kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFNOD_TOGGLE, i);
-        g_list_store_append(store, sw3c_column_item_new(rtp[0], rtp[1], rtp[2], 
+        iflag_patch = kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFSOLID_TOGGLE, i);
+        iflag_grid =  kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFGRID_TOGGLE, i);
+        iflag_node =  kemoview_get_draw_mesh_item(kemo_sgl, iflag_group, SURFNOD_TOGGLE, i);
+        g_list_store_append(store, sw3c_column_item_new(iflag_patch, iflag_grid, iflag_node, 
                                                         groupname->string));
         kemoview_free_kvstring(groupname);
     };
     return store;
 };
 
-static GtkWidget * light_position_columnview_init(struct kemoviewer_gl_type *kemo_gl,
-                                                  int *iflag_group,
-                                                  GListStore *store){
+static GtkWidget * mesh_group_columnview_init(struct kemoviewer_gl_type *kemo_gl,
+                                              int *iflag_group,
+                                              GListStore *store){
     GtkWidget *cview = gtk_column_view_new(NULL);
     g_object_set_data(G_OBJECT(store), "kemoview_gl",   G_OBJECT(kemo_gl));
     g_object_set_data(G_OBJECT(store), "group_flag",  (gpointer) iflag_group);
@@ -357,26 +355,26 @@ struct kemo_sw3c_columnview * init_draw_mesh_list_box(struct kemoviewer_gl_type 
                                                       GtkWidget *mesh_window){
     struct kemo_sw3c_columnview *draw_mesh_vws = alloc_kemo_sw3c_columnview();
     // Add column view.  Put in scrolled window.  
-    draw_mesh_vws->real3_store = init_lightposition_list_store(*iflag_group, kemo_gl->kemoview_data); 
-    draw_mesh_vws->real3_cview = light_position_columnview_init(kemo_gl, iflag_group,
-                                                                draw_mesh_vws->real3_store);
-    gtk_column_view_set_show_column_separators(GTK_COLUMN_VIEW (draw_mesh_vws->real3_cview),TRUE);
-    g_object_set_data(G_OBJECT(draw_mesh_vws->real3_cview), "list_store",
-                      G_OBJECT(draw_mesh_vws->real3_store));
-    g_object_set_data(G_OBJECT(draw_mesh_vws->real3_cview), "kemoview_gl",
+    draw_mesh_vws->sw3c_store = init_mesh_group_list_store(*iflag_group, kemo_gl->kemoview_data); 
+    draw_mesh_vws->sw3c_cview = mesh_group_columnview_init(kemo_gl, iflag_group,
+                                                           draw_mesh_vws->sw3c_store);
+    gtk_column_view_set_show_column_separators(GTK_COLUMN_VIEW (draw_mesh_vws->sw3c_cview),TRUE);
+    g_object_set_data(G_OBJECT(draw_mesh_vws->sw3c_cview), "list_store",
+                      G_OBJECT(draw_mesh_vws->sw3c_store));
+    g_object_set_data(G_OBJECT(draw_mesh_vws->sw3c_cview), "kemoview_gl",
                       G_OBJECT(kemo_gl));
     
     GtkWidget *show_all_button = gtk_button_new_with_label("Show data");
     g_signal_connect(G_OBJECT(show_all_button), "clicked",
-                     G_CALLBACK(show_all_sw3c_button_CB), G_OBJECT(draw_mesh_vws->real3_store));
+                     G_CALLBACK(show_all_sw3c_button_CB), G_OBJECT(draw_mesh_vws->sw3c_store));
     
     GtkWidget *show_each_button = gtk_button_new_with_label("Show selected");
     g_signal_connect(G_OBJECT(show_each_button), "clicked",
-                     G_CALLBACK(show_each_sw3c_button_CB), G_OBJECT(draw_mesh_vws->real3_cview));
+                     G_CALLBACK(show_each_sw3c_button_CB), G_OBJECT(draw_mesh_vws->sw3c_cview));
     
     
     draw_mesh_vws->sw3c_view_scroll = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(draw_mesh_vws->sw3c_view_scroll), draw_mesh_vws->real3_cview);
+    gtk_box_append(GTK_BOX(draw_mesh_vws->sw3c_view_scroll), draw_mesh_vws->sw3c_cview);
     
     return draw_mesh_vws;
 };

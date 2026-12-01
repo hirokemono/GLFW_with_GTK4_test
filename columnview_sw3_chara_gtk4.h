@@ -34,8 +34,8 @@ struct _Sw3cColumnItem
 struct kemo_sw3c_columnview{
     GtkWidget  *sw3c_view_scroll;
     
-    GListStore *real3_store; 
-    GtkWidget  *real3_cview;
+    GListStore *sw3c_store; 
+    GtkWidget  *sw3c_cview;
 };
 
 /*

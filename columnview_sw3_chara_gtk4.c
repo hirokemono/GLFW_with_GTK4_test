@@ -468,8 +468,8 @@ struct kemo_sw3c_columnview * alloc_kemo_sw3c_columnview(){
 };
 
 void dealloc_kemo_sw3c_columnview(struct kemo_sw3c_columnview *sw3c_vws){
-    g_object_unref(G_OBJECT(sw3c_vws->real3_cview));
-    g_object_unref(G_OBJECT(sw3c_vws->real3_store));
+    g_object_unref(G_OBJECT(sw3c_vws->sw3c_cview));
+    g_object_unref(G_OBJECT(sw3c_vws->sw3c_store));
     g_object_unref(G_OBJECT(sw3c_vws->sw3c_view_scroll));
     free(sw3c_vws);
     return;
@@ -479,32 +479,32 @@ struct kemo_sw3c_columnview * init_sw3c_columnview_scroll(int num, int **iarray3
     struct kemo_sw3c_columnview *sw3c_vws = alloc_kemo_sw3c_columnview();
     
     // Add column view.  Put in scrolled window.  
-    sw3c_vws->real3_store = init_sw3c_list_store(num, iarray3, str); 
-    sw3c_vws->real3_cview = sw3c_columnview_init(sw3c_vws->real3_store);
-    gtk_column_view_set_show_column_separators(GTK_COLUMN_VIEW(sw3c_vws->real3_cview),TRUE);
-    g_object_set_data(G_OBJECT(sw3c_vws->real3_cview), "list_store",
-                      G_OBJECT(sw3c_vws->real3_store));
+    sw3c_vws->sw3c_store = init_sw3c_list_store(num, iarray3, str); 
+    sw3c_vws->sw3c_cview = sw3c_columnview_init(sw3c_vws->sw3c_store);
+    gtk_column_view_set_show_column_separators(GTK_COLUMN_VIEW(sw3c_vws->sw3c_cview),TRUE);
+    g_object_set_data(G_OBJECT(sw3c_vws->sw3c_cview), "list_store",
+                      G_OBJECT(sw3c_vws->sw3c_store));
     
     
     GtkWidget *add_item_button = gtk_button_new_with_label("Add");
     g_signal_connect(G_OBJECT(add_item_button), "clicked",
-                     G_CALLBACK(add_sw3c_item_button_CB), G_OBJECT(sw3c_vws->real3_cview));
+                     G_CALLBACK(add_sw3c_item_button_CB), G_OBJECT(sw3c_vws->sw3c_cview));
     
     GtkWidget *del_item_button = gtk_button_new_with_label("Delete");
     g_signal_connect(G_OBJECT(del_item_button), "clicked",
-                     G_CALLBACK(delete_sw3c_item_button_CB), G_OBJECT(sw3c_vws->real3_cview));
+                     G_CALLBACK(delete_sw3c_item_button_CB), G_OBJECT(sw3c_vws->sw3c_cview));
     
     
     GtkWidget *show_all_button = gtk_button_new_with_label("Show data");
     g_signal_connect(G_OBJECT(show_all_button), "clicked",
-                     G_CALLBACK(show_all_sw3c_button_CB), G_OBJECT(sw3c_vws->real3_store));
+                     G_CALLBACK(show_all_sw3c_button_CB), G_OBJECT(sw3c_vws->sw3c_store));
     
     GtkWidget *show_each_button = gtk_button_new_with_label("Show selected");
     g_signal_connect(G_OBJECT(show_each_button), "clicked",
-                     G_CALLBACK(show_each_sw3c_button_CB), G_OBJECT(sw3c_vws->real3_cview));
+                     G_CALLBACK(show_each_sw3c_button_CB), G_OBJECT(sw3c_vws->sw3c_cview));
     
     GtkWidget *grid = gtk_grid_new();
-    gtk_grid_attach(GTK_GRID(grid), sw3c_vws->real3_cview, 0, 0, 4, 1);
+    gtk_grid_attach(GTK_GRID(grid), sw3c_vws->sw3c_cview, 0, 0, 4, 1);
     
     gtk_grid_attach(GTK_GRID(grid), add_item_button,  0, 1, 2, 1);
     gtk_grid_attach(GTK_GRID(grid), del_item_button,  2, 1, 2, 1);

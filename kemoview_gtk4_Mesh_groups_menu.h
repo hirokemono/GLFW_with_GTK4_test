@@ -45,7 +45,7 @@ struct mesh_group_menu * init_gtk_mesh_group_menu(struct kemoviewer_gl_type *kem
                                                   int iflag_group, 
                                                   const char *menu_label);
 void set_gtk_mesh_group_menu(struct kemoviewer_gl_type *kemo_gl, 
-                             struct mesh_group_menu *domain_gmenu);
-void dealloc_mesh_group_menu(struct mesh_group_menu *domain_gmenu);
+                             struct mesh_group_menu *group_gmenu);
+void dealloc_mesh_group_menu(struct mesh_group_menu *group_gmenu);
 
 #endif /*  KEMOVIEW_GTK4_MESH_GROUPS_MENU_  */

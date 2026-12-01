@@ -46,10 +46,12 @@ view_modifier_glfw.c \
 calypso_GTK4.c \
 columnview_real2_gtk4.c               \
 columnview_real3_gtk4.c               \
+columnview_sw1_chara_gtk4.c           \
 columnview_sw3_chara_gtk4.c           \
 columnview_colormap.c                 \
 columnview_opacitymap.c               \
 columnview_light_positions.c          \
+columnview_draw_node.c                \
 columnview_draw_mesh.c                \
 kemoview_cairo_colormap.c             \
 kemoview_gtk4_routines.c              \
@@ -93,6 +95,8 @@ kemoview_gtk4_Mesh_color_sel.c        \
 kemoview_gtk4_Mesh_polygon_sel.c      \
 kemoview_gtk4_Mesh_draw_all.c         \
 kemoview_gtk4_Mesh_groups_menu.c      \
+kemoview_gtk4_Node_draw_all.c         \
+kemoview_gtk4_Node_group_menu.c       \
 kemoview_gtk4_Mesh_menu.c             \
 kemoview_gtk4_Mesh_window.c           \
 kemoview_gtk4_evo_step_menu.c         \
