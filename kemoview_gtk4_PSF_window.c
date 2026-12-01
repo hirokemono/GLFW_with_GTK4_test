@@ -213,7 +213,8 @@ static GtkWidget * init_psf_menu_frame(struct kemoviewer_gl_type *kemo_gl,
     
     GtkWidget *gmenu_vbox = init_psf_menu_hbox(kemo_gl, psf_win_vws->psfWin,
                                                psf_win_vws->psf_gmenu);
-            
+    reset_psf_menu_params(kemo_gl, psf_win_vws->psf_gmenu);
+    
     GtkWidget *psf_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_box_append(GTK_BOX(psf_vbox), psf_win_vws->closeButton);
     gtk_box_append(GTK_BOX(psf_vbox), hbox_psfs);
