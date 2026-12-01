@@ -63,6 +63,8 @@ GtkWidget * init_psf_menu_hbox(struct kemoviewer_gl_type *kemo_gl,
                                                           psf_window);
     set_vector_plot_availablity(kemo_gl, psf_gmenu->iflag_PSF_model, psf_gmenu->psf_vector_menu);
     
+    set_gtk_isoline_menu_values(kemo_gl, psf_gmenu->psf_isoline_menu);
+    
     gmenu_vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     gtk_box_append(GTK_BOX(gmenu_vbox), psf_gmenu->psf_isoline_menu->expander_iso);
     gtk_box_append(GTK_BOX(gmenu_vbox), psf_gmenu->psf_surface_menu->expander_surf);

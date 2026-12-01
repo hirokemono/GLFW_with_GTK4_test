@@ -22,24 +22,8 @@
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_isoline_color_sel.h"
-
-struct psf_isoline_switches{
-    GtkWidget *switch_1;
-    GtkWidget *hbox_draw;
-    
-    GtkWidget *switch_zero;
-    GtkWidget *hbox_zero;
-};
-
-struct psf_isoline_param_menu{
-    GtkWidget *spin_nline;
-    GtkWidget *spin_width;
-    GtkWidget *spin_digit;
-    
-    GtkWidget *hbox_nline;
-    GtkWidget *hbox_width;
-};
-
+#include "kemoview_gtk4_PSF_isoline_switch.h"
+#include "kemoview_gtk4_PSF_isoline_params.h"
 
 struct psf_isoline_gtk_menu{
     struct psf_isoline_switches   *isoline_sw;
@@ -51,10 +35,10 @@ struct psf_isoline_gtk_menu{
 
 
 /*  prototypes */
-void set_gtk_isoline_menu_values(struct kemoviewer_gl_type *kemo_gl,
-                                 struct psf_isoline_gtk_menu *psf_isoline_menu);
 struct psf_isoline_gtk_menu * init_isoline_menu_expander(struct kemoviewer_gl_type *kemo_gl,
                                                          GtkWidget *window);
+void set_gtk_isoline_menu_values(struct kemoviewer_gl_type *kemo_gl,
+                                 struct psf_isoline_gtk_menu *psf_isoline_menu);
 void dealloc_psf_isoline_menu(struct psf_isoline_gtk_menu *psf_isoline_menu);
 
 #endif   /*  KEMOVIEW_GTK4_PSF_ISOLINE_MENU_  */

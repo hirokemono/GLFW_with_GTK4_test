@@ -20,6 +20,17 @@ const char * const line_color_list[] = {hd_ColorLine,
                                         NULL};
 
 
+
+static struct isoline_color_view * alloc_isoline_color_views(void){
+    struct isoline_color_view *isoline_color_vws;
+    isoline_color_vws = (struct isoline_color_view *) malloc(sizeof(struct isoline_color_view));
+    if (isoline_color_vws == NULL) {
+        printf("malloc error for isoline_color_view\n");
+        exit(0);
+    }
+    return isoline_color_vws;
+}
+
 /*    Buttons to set rotation movie image format  */
 static int find_selected_isoline_color(const char *text){
     int index_mode = 0;
@@ -36,6 +47,19 @@ static int find_selected_isoline_color(const char *text){
     printf("Selected isoline mode %d %s\n", index_mode, text);
     return index_mode;
 }
+
+static void set_isoline_color_dropdown(int id_color_mode,
+                                       struct isoline_color_view *isoline_color_vws){
+	if(id_color_mode == WHITE_LINE){
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(isoline_color_vws->isoline_color_button), 2);
+	} else if(id_color_mode == BLACK_LINE){
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(isoline_color_vws->isoline_color_button), 1);
+	} else {
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(isoline_color_vws->isoline_color_button), 0);
+	};
+    return;
+}
+
 
 static void selected_isoline_color_CB(GtkDropDown *dropdown,
                                       GParamSpec *pspec,
@@ -71,30 +95,7 @@ static GtkWidget * init_isoline_color_button(struct kemoviewer_gl_type *kemo_gl,
     return isoline_color_button;
 }
 
-static struct isoline_color_view * alloc_isoline_color_views(void){
-    struct isoline_color_view *isoline_color_vws;
-    isoline_color_vws = (struct isoline_color_view *) malloc(sizeof(struct isoline_color_view));
-    if (isoline_color_vws == NULL) {
-        printf("malloc error for isoline_color_view\n");
-        exit(0);
-    }
-    return isoline_color_vws;
-}
 
-
-
-void set_isoline_color_dropdown(struct kemoviewer_gl_type *kemo_gl,
-                                struct isoline_color_view *isoline_color_vws){
-    int id_color_mode = kemoview_get_PSF_color_param(kemo_gl->kemoview_data, PSFGRID_TOGGLE);
-	if(id_color_mode == WHITE_LINE){
-		gtk_drop_down_set_selected(GTK_DROP_DOWN(isoline_color_vws->isoline_color_button), 2);
-	} else if(id_color_mode == BLACK_LINE){
-		gtk_drop_down_set_selected(GTK_DROP_DOWN(isoline_color_vws->isoline_color_button), 1);
-	} else {
-		gtk_drop_down_set_selected(GTK_DROP_DOWN(isoline_color_vws->isoline_color_button), 0);
-	};
-    return;
-}
 
 struct isoline_color_view * init_isoline_color_views(struct kemoviewer_gl_type *kemo_gl){
     struct isoline_color_view *isoline_color_vws = alloc_isoline_color_views();
@@ -102,13 +103,19 @@ struct isoline_color_view * init_isoline_color_views(struct kemoviewer_gl_type *
     GtkStringList *isoline_color_model = gtk_string_list_new(line_color_list);
     isoline_color_vws->isoline_color_button = init_isoline_color_button(kemo_gl,
                                                                         isoline_color_model);
-    set_isoline_color_dropdown(kemo_gl, isoline_color_vws);
     g_object_unref(isoline_color_model);
     
     isoline_color_vws->hbox_color = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_box_append(GTK_BOX(isoline_color_vws->hbox_color), gtk_label_new("Isoline color: "));
     gtk_box_append(GTK_BOX(isoline_color_vws->hbox_color), isoline_color_vws->isoline_color_button);
     return isoline_color_vws;
+}
+
+void set_isoline_color_views(struct kemoviewer_gl_type *kemo_gl,
+                                struct isoline_color_view *isoline_color_vws){
+    int id_color_mode = kemoview_get_PSF_color_param(kemo_gl->kemoview_data, PSFGRID_TOGGLE);
+    set_isoline_color_dropdown(id_color_mode, isoline_color_vws);
+    return;
 }
 
 void dealloc_isoline_color_views(struct isoline_color_view *isoline_color_vws){

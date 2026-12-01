@@ -75,6 +75,8 @@ kemoview_gtk4_color_menu.c            \
 kemoview_gtk4_isoline_color_sel.c     \
 kemoview_gtk4_PSF_surf_color_sel.c    \
 kemoview_gtk4_PSF_surface_menu.c      \
+kemoview_gtk4_PSF_isoline_switch.c    \
+kemoview_gtk4_PSF_isoline_params.c    \
 kemoview_gtk4_PSF_isoline_menu.c      \
 kemoview_gtk4_PSF_vec_mode_sel.c      \
 kemoview_gtk4_PSF_vec_color_sel.c     \
