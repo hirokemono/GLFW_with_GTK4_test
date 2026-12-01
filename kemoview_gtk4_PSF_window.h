@@ -52,7 +52,8 @@ struct psf_gtk_window_view{
 /*  prototypes */
 void init_psf_window(struct kemoviewer_gl_type *kemo_gl,
                      struct psf_gtk_window_view *psf_win_vws,
-                     GtkWidget *main_window, GtkWidget *itemTEvo);
+                     struct evolution_gtk_menu *evo_gmenu,
+                     GtkWidget *main_window);
 
 struct psf_gtk_window_view * alloc_psf_gtk_window_view(void);
 void dealloc_psf_gtk_window(struct psf_gtk_window_view *psf_win_vws);

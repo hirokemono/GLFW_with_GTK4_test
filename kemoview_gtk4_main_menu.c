@@ -127,8 +127,7 @@ GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
     GtkWidget *hbox_axis = make_axis_menu_box(kemo_gl, main_window);
     GtkWidget *expander_rot = init_rotation_menu_expander(kemo_gl, mbot->rot_gmenu,
                                                           main_window);
-    mbot->itemTEvo = init_evolution_menu_expander(kemo_gl, mbot->evo_gmenu, main_window);
-    
+    mbot->evo_gmenu =     init_evolution_menu_expander(kemo_gl, main_window);
     mbot->expander_view = init_viewmatrix_menu_expander(kemo_gl, mbot->view_menu,
                                                         main_window);
     mbot->expander_quilt = init_quilt_menu_expander(kemo_gl, mbot->quilt_gmenu,
@@ -145,7 +144,7 @@ GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
     gtk_box_append(GTK_BOX(vbox_menu), hbox_viewtype);
     gtk_box_append(GTK_BOX(vbox_menu), hbox_axis);
     gtk_box_append(GTK_BOX(vbox_menu), expander_rot);
-    gtk_box_append(GTK_BOX(vbox_menu), mbot->itemTEvo);
+    gtk_box_append(GTK_BOX(vbox_menu), mbot->evo_gmenu->scroll_evo_menu);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->expander_quilt);
     gtk_box_append(GTK_BOX(vbox_menu), mbot->expander_view);
     return vbox_menu;

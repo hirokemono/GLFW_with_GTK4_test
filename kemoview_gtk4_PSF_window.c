@@ -13,19 +13,20 @@
 const char * const null_text_list[] = {NULL};
 
 static void close_psf_CB(GtkButton *button, gpointer user_data){
-    GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parents"));
-    GtkWidget *itemTEvo = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "evolution"));
+    GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(button), "parents"));
     struct psf_gtk_window_view *psf_win_vws 
-            = (struct psf_gtk_window_view *) g_object_get_data(G_OBJECT(user_data), "psfWinView");
+            = (struct psf_gtk_window_view *) g_object_get_data(G_OBJECT(button), "psfWinView");
+    struct evolution_gtk_menu *evo_gmenu
+            = (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(button), "evoMenu");
     struct kemoviewer_gl_type *kemo_gl
-            = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
+            = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(button), "kemoview_gl");
     
     kemoview_close_PSF_view(kemo_gl->kemoview_data);
     set_GLFW_viewtype_mode(VIEW_3D);
     kemoview_set_viewtype(VIEW_3D, kemo_gl->kemoview_data);
 	
-    init_psf_window(kemo_gl, psf_win_vws, main_window, itemTEvo);
-    activate_evolution_menu(kemo_gl->kemoview_data, itemTEvo);
+    init_psf_window(kemo_gl, psf_win_vws, evo_gmenu, main_window);
+    activate_evolution_menu(kemo_gl, evo_gmenu);
     gtk_widget_queue_draw(psf_win_vws->psfWin);
     draw_full_gl(kemo_gl);
     return;
@@ -35,7 +36,8 @@ static void current_psf_select_CB(GtkDropDown *dropdown,
                                   GParamSpec *pspec,
                                   gpointer user_data){
 //    GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parents"));
-//    GtkWidget *itemTEvo = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "itemTEvo"));
+//    struct evolution_gtk_menu *evo_gmenu
+//            = (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "evoMenu");
     struct psf_gtk_window_view *psf_win_vws 
             = (struct psf_gtk_window_view *) g_object_get_data(G_OBJECT(user_data), "psfWinView");
     struct kemoviewer_gl_type *kemo_gl
@@ -59,7 +61,8 @@ static void psf_field_select_CB(GtkDropDown *dropdown,
                                 GParamSpec *pspec,
                                 gpointer user_data){
 //    GtkWidget *main_window = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "parents"));
-//    GtkWidget *itemTEvo = GTK_WIDGET(g_object_get_data(G_OBJECT(user_data), "itemTEvo"));
+//    struct evolution_gtk_menu *evo_gmenu
+//            = (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "evoMenu");
     struct psf_gtk_window_view *psf_win_vws 
             = (struct psf_gtk_window_view *) g_object_get_data(G_OBJECT(user_data), "psfWinView");
     struct kemoviewer_gl_type *kemo_gl
@@ -76,13 +79,13 @@ static void psf_field_select_CB(GtkDropDown *dropdown,
 
 static GtkWidget * init_psf_draw_field_hbox(struct kemoviewer_gl_type *kemo_gl,
                                             struct psf_gtk_window_view *psf_win_vws,
-                                            GtkWidget *itemTEvo){
+                                            struct evolution_gtk_menu *evo_gmenu){
     GtkWidget *hbox_field;
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
-    g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer)  kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "psfWinView", (gpointer)  psf_win_vws);
-    g_object_set_data(G_OBJECT(entry_buf), "evolution", (gpointer)  itemTEvo);
+    g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
+    g_object_set_data(G_OBJECT(entry_buf), "psfWinView",  (gpointer) psf_win_vws);
+    g_object_set_data(G_OBJECT(entry_buf), "evoMenu",     (gpointer) evo_gmenu);
     
     psf_win_vws->psf_field_model = gtk_string_list_new(null_text_list);
     reset_psf_field_model(kemo_gl, SURFACE_RENDERING, psf_win_vws->psf_field_model);
@@ -155,16 +158,16 @@ static int count_loaded_psf(struct kemoviewer_type *kemo_sgl){
 
 static GtkWidget * init_current_psf_set_hbox(struct kemoviewer_gl_type *kemo_gl,
                                              struct psf_gtk_window_view *psf_win_vws,
-                                             GtkWidget *main_window, 
-                                             GtkWidget *itemTEvo){
+                                             struct evolution_gtk_menu *evo_gmenu,
+                                             GtkWidget *main_window){
     static GtkWidget *hbox_psfs;
     psf_win_vws->num_psfs = count_loaded_psf(kemo_gl->kemoview_data);
 
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer) kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "parents", (gpointer)     main_window);
-    g_object_set_data(G_OBJECT(entry_buf), "psfWinView", (gpointer)  psf_win_vws);
-    g_object_set_data(G_OBJECT(entry_buf), "evolution", (gpointer)   itemTEvo);
+    g_object_set_data(G_OBJECT(entry_buf), "parents",     (gpointer) main_window);
+    g_object_set_data(G_OBJECT(entry_buf), "psfWinView",  (gpointer) psf_win_vws);
+    g_object_set_data(G_OBJECT(entry_buf), "evoMenu",     (gpointer) evo_gmenu);
     
     psf_win_vws->psf_list_model = gtk_string_list_new(null_text_list);
     reset_psf_list_model(kemo_gl, psf_win_vws->psf_list_model);
@@ -190,23 +193,22 @@ static GtkWidget * init_current_psf_set_hbox(struct kemoviewer_gl_type *kemo_gl,
 
 static GtkWidget * init_psf_menu_frame(struct kemoviewer_gl_type *kemo_gl,
                                        struct psf_gtk_window_view *psf_win_vws,
-                                       GtkWidget *main_window, 
-                                       GtkWidget *itemTEvo){
+                                       struct evolution_gtk_menu *evo_gmenu,
+                                       GtkWidget *main_window){
     GtkWidget *psf_menu_frame;
     psf_win_vws->closeButton = gtk_button_new_with_label("Close Current PSF");
     
-    GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
-    g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl", (gpointer)  kemo_gl);
-    g_object_set_data(G_OBJECT(entry_buf), "parents",     (gpointer)  main_window);
-    g_object_set_data(G_OBJECT(entry_buf), "psfWinView",  (gpointer)  psf_win_vws);
-    g_object_set_data(G_OBJECT(entry_buf), "evolution",  (gpointer)   itemTEvo);
+    g_object_set_data(G_OBJECT(psf_win_vws->closeButton), "kemoview_gl", (gpointer)  kemo_gl);
+    g_object_set_data(G_OBJECT(psf_win_vws->closeButton), "parents",     (gpointer)  main_window);
+    g_object_set_data(G_OBJECT(psf_win_vws->closeButton), "psfWinView",  (gpointer)  psf_win_vws);
+    g_object_set_data(G_OBJECT(psf_win_vws->closeButton), "evoMenu",     (gpointer) evo_gmenu);
     
     g_signal_connect(G_OBJECT(psf_win_vws->closeButton), "clicked",
-                     G_CALLBACK(close_psf_CB), G_OBJECT(entry_buf));
+                     G_CALLBACK(close_psf_CB), NULL);
     
     GtkWidget *hbox_psfs =      init_current_psf_set_hbox(kemo_gl, psf_win_vws, 
-                                                          main_window, itemTEvo);
-    GtkWidget *hbox_field =     init_psf_draw_field_hbox(kemo_gl, psf_win_vws, itemTEvo);
+                                                          evo_gmenu, main_window);
+    GtkWidget *hbox_field =     init_psf_draw_field_hbox(kemo_gl, psf_win_vws, evo_gmenu);
     GtkWidget *hbox_component = init_psf_draw_component_hbox(kemo_gl, psf_win_vws);
     
     GtkWidget *gmenu_vbox = init_psf_menu_hbox(kemo_gl, psf_win_vws->psfWin,
@@ -236,7 +238,8 @@ static gboolean dummy_close_CB(GtkWidget *widget, GdkEvent *event, gpointer data
 
 void init_psf_window(struct kemoviewer_gl_type *kemo_gl,
                      struct psf_gtk_window_view *psf_win_vws,
-                     GtkWidget *main_window, GtkWidget *itemTEvo){
+                     struct evolution_gtk_menu *evo_gmenu,
+                     GtkWidget *main_window){
     if(psf_win_vws->iflag_psfBox > 0){
         gtk_window_destroy(GTK_WINDOW(psf_win_vws->psfWin));
     };
@@ -257,8 +260,7 @@ void init_psf_window(struct kemoviewer_gl_type *kemo_gl,
     g_signal_connect(psf_win_vws->psfWin, "close-request",
                      G_CALLBACK(dummy_close_CB), NULL);
     
-    psf_win_vws->psf_frame = init_psf_menu_frame(kemo_gl, psf_win_vws, 
-                                                 main_window, itemTEvo);
+    psf_win_vws->psf_frame = init_psf_menu_frame(kemo_gl, psf_win_vws, evo_gmenu, main_window);
     gtk_widget_set_margin_top(psf_win_vws->psf_frame,    5);
     gtk_widget_set_margin_bottom(psf_win_vws->psf_frame, 5);
     gtk_widget_set_margin_start(psf_win_vws->psf_frame,  5);

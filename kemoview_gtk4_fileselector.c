@@ -19,27 +19,23 @@ void open_window_for_opened_file(int iflag_datatype,
                                  struct kemoviewer_gtk_views *mbot,
                                  GtkWidget *main_window){
     init_psf_window(kemo_gl, mbot->psf_win_vws,
-                    main_window, mbot->itemTEvo);
+                    mbot->evo_gmenu, main_window);
     init_tracer_window(kemo_gl, mbot->tracer_win_vws, 
-                       main_window, mbot->itemTEvo);
+                       mbot->evo_gmenu, main_window);
     init_fline_window(kemo_gl, mbot->fline_win_vws, 
-                      main_window, mbot->itemTEvo);
+                      mbot->evo_gmenu, main_window);
     init_mesh_window(kemo_gl, mbot->mesh_win_vws, main_window);
     
     if(iflag_datatype == 0 || iflag_datatype == IFLAG_MESH){
-        mbot->evo_gmenu->istart_evo = 1;
-        mbot->evo_gmenu->iend_evo =   1;
+        mbot->evo_gmenu->evo_step_vws->istart_evo = 1;
+        mbot->evo_gmenu->evo_step_vws->iend_evo =   1;
     }else{
-        mbot->evo_gmenu->istart_evo = kemo_gl->kemoview_data->istep_evo;
-        mbot->evo_gmenu->iend_evo =   kemo_gl->kemoview_data->istep_evo;
-        
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(mbot->evo_gmenu->spin_evo_start), 
-                                  (double) mbot->evo_gmenu->istart_evo);
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(mbot->evo_gmenu->spin_evo_end),
-                                  (double) mbot->evo_gmenu->iend_evo);
+        mbot->evo_gmenu->evo_step_vws->istart_evo = kemo_gl->kemoview_data->istep_evo;
+        mbot->evo_gmenu->evo_step_vws->iend_evo =   kemo_gl->kemoview_data->istep_evo;
     }
+    set_evolution_step_menu(mbot->evo_gmenu->evo_step_vws);
     
-    activate_evolution_menu(kemo_gl->kemoview_data, mbot->itemTEvo);
+    activate_evolution_menu(kemo_gl, mbot->evo_gmenu);
     draw_full_gl(kemo_gl);
     return;
 };

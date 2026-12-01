@@ -12,18 +12,17 @@
 
 
 static void close_fline_CB(GtkButton *button, gpointer user_data){
-    GtkWidget *itemTEvo = GTK_WIDGET(user_data);
     struct fline_gtk_window_view *fline_win_vws
             = (struct fline_gtk_window_view *) g_object_get_data(G_OBJECT(button), "flineWinView");
-    struct evolution_step_menu *evo_gmenu 
-            = (struct evolution_step_menu *) g_object_get_data(G_OBJECT(user_data), "evoMenu");
+    struct evolution_gtk_menu *evo_gmenu 
+            = (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(button), "evoMenu");
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(button), "kemoview_gl");
 
 	kemoview_close_fieldline_view(kemo_gl->kemoview_data);
 	
     gtk_window_destroy(GTK_WINDOW(fline_win_vws->flineWin));
-    activate_evolution_menu(kemo_gl->kemoview_data, evo_gmenu);
+    activate_evolution_menu(kemo_gl, evo_gmenu);
     draw_full_gl(kemo_gl);
 };
 
@@ -31,14 +30,15 @@ static void close_fline_CB(GtkButton *button, gpointer user_data){
 static void fline_field_select_CB(GtkDropDown *dropdown,
                                   GParamSpec *pspec,
                                   gpointer user_data){
-//    GtkWidget *itemTEvo = GTK_WIDGET(user_data);
     struct fline_gtk_window_view *fline_win_vws
             = (struct fline_gtk_window_view *) g_object_get_data(G_OBJECT(user_data), "flineWinView");
+//    struct evolution_gtk_menu *evo_gmenu 
+//            = (struct evolution_gtk_menu *) g_object_get_data(G_OBJECT(user_data), "evoMenu");
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
     
     if(kemoview_field_select_CB(kemo_gl, fline_win_vws->fline_gmenu->id_fline_mode, dropdown) < 0) return;
-//    replace_fline_frame(kemo_gl, fline_win_vws, fline_gmenu, itemTEvo);
+//    replace_fline_frame(kemo_gl, fline_win_vws, evo_gmenu);
     set_fieldline_menu_parameters(kemo_gl, fline_win_vws->fline_gmenu);
     
     draw_full_gl(kemo_gl);
@@ -47,13 +47,13 @@ static void fline_field_select_CB(GtkDropDown *dropdown,
 
 static GtkWidget * init_fline_draw_field_hbox(struct kemoviewer_gl_type *kemo_gl,
                                               struct fline_gtk_window_view *fline_win_vws,
-                                              GtkWidget *itemTEvo){
+                                              struct evolution_gtk_menu *evo_gmenu){
     GtkWidget *hbox_field;
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl",  (gpointer) kemo_gl);
     g_object_set_data(G_OBJECT(entry_buf), "flineWinView", (gpointer) fline_win_vws);
-    g_object_set_data(G_OBJECT(entry_buf), "evolution",    (gpointer) itemTEvo);
+    g_object_set_data(G_OBJECT(entry_buf), "evoMenu",      (gpointer) evo_gmenu);
     
     const char * const null_text_list[] = {NULL};
     fline_win_vws->fline_field_model = gtk_string_list_new(null_text_list);
@@ -119,16 +119,18 @@ static GtkWidget * init_fline_color_component_hbox(struct kemoviewer_gl_type *ke
 
 static GtkWidget * set_fieldline_menu_box(struct kemoviewer_gl_type *kemo_gl,
                                           struct fline_gtk_window_view *fline_win_vws,
-                                          GtkWidget *itemTEvo){
+                                          struct evolution_gtk_menu *evo_gmenu){
     fline_win_vws->closeButton = gtk_button_new_with_label("Close Fieldline");
     
     g_object_set_data(G_OBJECT(fline_win_vws->closeButton), "kemoview_gl",  (gpointer) kemo_gl);
     g_object_set_data(G_OBJECT(fline_win_vws->closeButton), "flineWinView", (gpointer) fline_win_vws);
+    g_object_set_data(G_OBJECT(fline_win_vws->closeButton), "evoMenu",      (gpointer) evo_gmenu);
+    
     g_signal_connect(G_OBJECT(fline_win_vws->closeButton), "clicked",
-                     G_CALLBACK(close_fline_CB), itemTEvo);
+                     G_CALLBACK(close_fline_CB), NULL);
     
     fline_win_vws->fline_gmenu = init_fieldline_menu_hbox(kemo_gl, fline_win_vws->flineWin);
-    GtkWidget *hbox_field =     init_fline_draw_field_hbox(kemo_gl, fline_win_vws, itemTEvo);
+    GtkWidget *hbox_field =     init_fline_draw_field_hbox(kemo_gl, fline_win_vws, evo_gmenu);
     GtkWidget *hbox_component = init_fline_color_component_hbox(kemo_gl, fline_win_vws);
     
     GtkWidget *fline_hbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
@@ -140,13 +142,11 @@ static GtkWidget * set_fieldline_menu_box(struct kemoviewer_gl_type *kemo_gl,
 	return fline_hbox;
 }
 
-GtkWidget *  init_fline_frame(struct kemoviewer_gl_type *kemo_gl,
-                              struct fline_gtk_window_view *fline_win_vws,
-//                              struct fieldline_gtk_menu *fline_gmenu,
-                              GtkWidget *itemTEvo){
+static GtkWidget * init_fline_frame(struct kemoviewer_gl_type *kemo_gl,
+                                    struct fline_gtk_window_view *fline_win_vws,
+                                    struct evolution_gtk_menu *evo_gmenu){
     GtkWidget * flineFrame;
-    GtkWidget *fline_hbox = set_fieldline_menu_box(kemo_gl, 
-                                                   fline_win_vws, itemTEvo);
+    GtkWidget *fline_hbox = set_fieldline_menu_box(kemo_gl, fline_win_vws, evo_gmenu);
     flineFrame = wrap_into_frame_gtk4("Fieldline", fline_hbox);
     return flineFrame;
 }
@@ -154,11 +154,9 @@ GtkWidget *  init_fline_frame(struct kemoviewer_gl_type *kemo_gl,
 /*
 void replace_fline_frame(struct kemoviewer_gl_type *kemo_gl,
                          struct fline_gtk_window_view *fline_win_vws,
-                         struct fieldline_gtk_menu *fline_gmenu,
-                         GtkWidget *itemTEvo){
+                         struct evolution_gtk_menu *evo_gmenu){
     gtk_window_destroy(GTK_WINDOW(fline_win_vws->fline_frame));
-    fline_win_vws->fline_frame = init_fline_frame(kemo_gl, fline_win_vws, 
-                                                fline_gmenu, itemTEvo);
+    fline_win_vws->fline_frame = init_fline_frame(kemo_gl, fline_win_vws, evo_gmenu);
                                                 
     gtk_window_set_child(GTK_WINDOW(fline_win_vws->flineWin), fline_win_vws->fline_frame);
     gtk_widget_set_visible(fline_win_vws->flineWin, TRUE);
@@ -169,7 +167,8 @@ void replace_fline_frame(struct kemoviewer_gl_type *kemo_gl,
 
 void init_fline_window(struct kemoviewer_gl_type *kemo_gl,
                        struct fline_gtk_window_view *fline_win_vws,
-                       GtkWidget *main_window, GtkWidget *itemTEvo){
+                       struct evolution_gtk_menu *evo_gmenu,
+                       GtkWidget *main_window){
     if(fline_win_vws->iflag_flineBox > 0){gtk_window_destroy(GTK_WINDOW(fline_win_vws->flineWin));};
     fline_win_vws->iflag_flineBox = kemoview_get_VIZ_draw_flags(kemo_gl->kemoview_data,
                                                                 FIELDLINE_RENDERING);
@@ -180,8 +179,7 @@ void init_fline_window(struct kemoviewer_gl_type *kemo_gl,
     gtk_window_set_title(GTK_WINDOW(fline_win_vws->flineWin), "Fieldline");
     gtk_widget_set_size_request(fline_win_vws->flineWin, 150, -1);
     
-    fline_win_vws->fline_frame = init_fline_frame(kemo_gl, fline_win_vws, 
-                                                  itemTEvo);
+    fline_win_vws->fline_frame = init_fline_frame(kemo_gl, fline_win_vws, evo_gmenu);
     gtk_widget_set_margin_top(fline_win_vws->fline_frame,    5);
     gtk_widget_set_margin_bottom(fline_win_vws->fline_frame, 5);
     gtk_widget_set_margin_start(fline_win_vws->fline_frame,  5);

@@ -44,13 +44,12 @@ struct tracer_gtk_window_view{
 
 void replace_tracer_frame(struct kemoviewer_gl_type *kemo_gl,
                           struct tracer_gtk_window_view *tracer_win_vws,
-//                          struct fieldline_gtk_menu *fline_gmenu,
-                          GtkWidget *itemTEvo);
+                          struct evolution_gtk_menu *evo_gmenu);
 
 void init_tracer_window(struct kemoviewer_gl_type *kemo_gl,
                         struct tracer_gtk_window_view *tracer_win_vws,
-//                        struct fieldline_gtk_menu *fline_gmenu,
-                        GtkWidget *main_window, GtkWidget *itemTEvo);
+                        struct evolution_gtk_menu *evo_gmenu,
+                        GtkWidget *main_window);
 
 struct tracer_gtk_window_view * alloc_tracer_gtk_window_view(void);
 void dealloc_tracer_gtk_window(struct tracer_gtk_window_view *tracer_win_vws);

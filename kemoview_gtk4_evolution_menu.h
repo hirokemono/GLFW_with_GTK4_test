@@ -29,7 +29,7 @@ struct evolution_save_menu{
     GtkWidget *evoView_Button;
     GtkWidget *evoSave_Button;
     
-    GtkWidget *grid_evo_save;
+    GtkWidget *box_evo_save;
 };
 
 struct evolution_gtk_menu{
@@ -46,16 +46,13 @@ struct evolution_gtk_menu{
 };
 
 /*  prototypes */
+struct evolution_gtk_menu * init_evolution_menu_expander(struct kemoviewer_gl_type *kemo_gl,
+                                                         GtkWidget *window);
 
-struct evolution_gtk_menu * init_evoluaiton_menu_box(struct kemoviewer_type *kemo_sgl);
-
-GtkWidget * init_evolution_menu_expander(struct kemoviewer_gl_type *kemo_gl,
-                                         struct evolution_gtk_menu *evo_gmenu,
-                                         GtkWidget *window);
-
-void activate_evolution_menu(struct kemoviewer_type *kemo_sgl,
+void activate_evolution_menu(struct kemoviewer_gl_type *kemo_gl,
                              struct evolution_gtk_menu *evo_gmenu);
-void set_evolution_gtk_menu(struct evolution_gtk_menu *evo_gmenu);
+void set_evolution_gtk_menu(struct kemoviewer_gl_type *kemo_gl,
+                            struct evolution_gtk_menu *evo_gmenu);
 void dealloc_evolution_gtk_menu(struct evolution_gtk_menu *evo_gmenu);
 
 #endif   /* KEMOVIEW_GTK4_EVOLUTION_MENU_ */

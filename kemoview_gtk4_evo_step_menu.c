@@ -10,7 +10,7 @@
 
 #include "kemoview_gtk4_evo_step_menu.h"
 
-static struct evolution_step_menu * alloc_evolution_step_menu(struct kemoviewer_type *kemo_sgl){
+static struct evolution_step_menu * alloc_evolution_step_menu(struct kemoviewer_gl_type *kemo_gl){
     struct evolution_step_menu *evo_step_vws;
     evo_step_vws = (struct evolution_step_menu *) malloc(sizeof(struct evolution_step_menu));
     if(evo_step_vws == NULL) {
@@ -24,8 +24,8 @@ static struct evolution_step_menu * alloc_evolution_step_menu(struct kemoviewer_
 	
     evo_step_vws->i_FPS = 30;
     
-    kemoview_set_object_property_flags(0, TIME_LABEL_SWITCH,      kemo_sgl);
-	kemoview_set_object_property_flags(0, FILE_STEP_LABEL_SWITCH, kemo_sgl);
+    kemoview_set_object_property_flags(0, TIME_LABEL_SWITCH,      kemo_gl->kemoview_data);
+	kemoview_set_object_property_flags(0, FILE_STEP_LABEL_SWITCH, kemo_gl->kemoview_data);
 	return evo_step_vws;
 };
 
@@ -56,8 +56,8 @@ static void evolution_movie_FPS_CB(GtkWidget *entry, gpointer user_data){
     return;
 }
 
-struct evolution_step_menu * init_evoluiton_menu_vbox(struct kemoviewer_type *kemo_sgl){
-    struct evolution_step_menu *evo_step_vws = alloc_evolution_step_menu(kemo_sgl);
+struct evolution_step_menu * init_evoluiton_menu_vbox(struct kemoviewer_gl_type *kemo_gl){
+    struct evolution_step_menu *evo_step_vws = alloc_evolution_step_menu(kemo_gl);
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(entry_buf), "evolution", (gpointer) evo_step_vws);
@@ -100,10 +100,10 @@ struct evolution_step_menu * init_evoluiton_menu_vbox(struct kemoviewer_type *ke
 };
 
 void set_evolution_step_menu(struct evolution_step_menu *evo_step_vws){
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(evo_step_vws->spin_evo_start), evo_step_vws->istart_evo);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(evo_step_vws->spin_evo_start), evo_step_vws->iend_evo);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(evo_step_vws->spin_evo_start), evo_step_vws->inc_evo);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(evo_step_vws->spin_evo_start), evo_step_vws->i_FPS);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(evo_step_vws->spin_evo_start),    evo_step_vws->istart_evo);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(evo_step_vws->spin_evo_end),      evo_step_vws->iend_evo);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(evo_step_vws->spin_evo_increment), evo_step_vws->inc_evo);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(evo_step_vws->spin_evo_FPS),       evo_step_vws->i_FPS);
     return;
 };
 
