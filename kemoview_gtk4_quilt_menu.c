@@ -29,13 +29,13 @@ static void set_quilt_switch_sensitivity(int iflag_quilt,
         gtk_widget_set_sensitive(quilt_gmenu->quiltView_Button, TRUE);
         gtk_widget_set_sensitive(quilt_gmenu->column_hbox, TRUE);
         gtk_widget_set_sensitive(quilt_gmenu->raw_hbox, TRUE);
-        gtk_widget_set_sensitive(view_menu->Frame_stereo, TRUE);
-        printf("Quilt turns on %p \n", view_menu->Frame_stereo);
+        gtk_widget_set_sensitive(view_menu->stereo_menu->frame_stereo, TRUE);
+        printf("Quilt turns on %p \n", view_menu->stereo_menu->frame_stereo);
     }else{
         gtk_widget_set_sensitive(quilt_gmenu->quiltView_Button, FALSE);
         gtk_widget_set_sensitive(quilt_gmenu->column_hbox, FALSE);
         gtk_widget_set_sensitive(quilt_gmenu->raw_hbox, FALSE);
-        gtk_widget_set_sensitive(view_menu->Frame_stereo, FALSE);
+        gtk_widget_set_sensitive(view_menu->stereo_menu->frame_stereo, FALSE);
     };
     return;
 }

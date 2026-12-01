@@ -38,13 +38,11 @@ struct kemoviewer_gtk_views{
     struct tracer_gtk_window_view *tracer_win_vws;
     struct mesh_gtk_window_view   *mesh_win_vws;
     struct evolution_gtk_menu *evo_gmenu;
+    struct rotation_gtk_menu *rot_gmenu;
+    struct preference_window *pref_gmenu;
     
     GtkWidget *expander_view;
     struct view_widgets *view_menu;
-    
-    struct preference_window *pref_gmenu;
-    
-    struct rotation_gtk_menu *rot_gmenu;
     
     GtkWidget *expander_quilt;
     struct quilt_gtk_menu *quilt_gmenu;

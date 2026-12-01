@@ -55,22 +55,6 @@ static int find_selected_viewmode_id(const char *text){
     return index_mode;
 }
 
-static void set_GLFW_viewtype(int index_mode, 
-                              struct kemoviewer_gl_type *kemo_gl,
-                              struct view_widgets *view_menu){
-    set_GLFW_viewtype_mode(index_mode);
-    kemoview_set_viewtype(index_mode, kemo_gl->kemoview_data);
-    draw_full_gl(kemo_gl);
-    
-    if(kemoview_get_view_type_flag(kemo_gl->kemoview_data) == VIEW_STEREO){
-        gtk_widget_set_sensitive(view_menu->Frame_stereo, TRUE);
-        printf("Stereo turns on %p \n", view_menu->Frame_stereo);
-    }else{
-        gtk_widget_set_sensitive(view_menu->Frame_stereo, FALSE);
-    };
-    return;
-}
-
 /*
 static void setup_header_CB(GtkSignalListItemFactory *factory,
                             GObject *list_item,
@@ -100,8 +84,8 @@ static void selected_viewmode_CB(GtkDropDown *dropdown,
                                          GParamSpec *pspec,
                                          gpointer user_data)
 {
-    struct view_widgets *view_menu
-            = (struct view_widgets *) g_object_get_data(G_OBJECT(user_data), "view_menu");
+    struct stereo_view_widgets *stereo_menu
+            = (struct stereo_view_widgets *) g_object_get_data(G_OBJECT(user_data), "stereo_views");
     struct kemoviewer_gl_type *kemo_gl
             = (struct kemoviewer_gl_type *) g_object_get_data(G_OBJECT(user_data), "kemoview_gl");
 /* The dropdown model returns a GtkStringObject when created from strings */
@@ -110,7 +94,7 @@ static void selected_viewmode_CB(GtkDropDown *dropdown,
     if(selected_item == NULL) return;
     const char *text = gtk_string_object_get_string (selected_item);
     int index_mode = find_selected_viewmode_id(text);
-    set_GLFW_viewtype(index_mode, kemo_gl, view_menu);
+    set_GLFW_viewtype(index_mode, kemo_gl, stereo_menu);
 }
 
 GtkWidget * make_gtk4_viewmode_menu_box(struct kemoviewer_gl_type *kemo_gl,
@@ -118,8 +102,8 @@ GtkWidget * make_gtk4_viewmode_menu_box(struct kemoviewer_gl_type *kemo_gl,
     GtkWidget *hbox_viewtype;
     
     GtkEntryBuffer *entry_buf = gtk_entry_buffer_new("", -1);
-    g_object_set_data(G_OBJECT(entry_buf), "view_menu",  (gpointer) view_menu);
     g_object_set_data(G_OBJECT(entry_buf), "kemoview_gl",  (gpointer) kemo_gl);
+    g_object_set_data(G_OBJECT(entry_buf), "stereo_views",  (gpointer) view_menu->stereo_menu);
     
     /* A dropdown using an expression to obtain strings */
     GtkStringList *viewmode_model = gtk_string_list_new(view_modes);

@@ -9,7 +9,7 @@
 
 #include "kemoview_gtk4_viewmat_file_IO.h"
 
-struct viewmat_file_IO_widgets * init_viewmat_IO_widgets(void){
+struct viewmat_file_IO_widgets * alloc_viewmat_IO_widgets(void){
     struct viewmat_file_IO_widgets *viewmat_IO;
     viewmat_IO = (struct viewmat_file_IO_widgets *) malloc(sizeof(struct viewmat_file_IO_widgets));
     if (viewmat_IO == NULL) {
@@ -20,6 +20,10 @@ struct viewmat_file_IO_widgets * init_viewmat_IO_widgets(void){
 };
 
 void dealloc_viewmat_IO_widgets(struct viewmat_file_IO_widgets *viewmat_IO){
+    g_object_unref(viewmat_IO->box_view_save);
+    g_object_unref(viewmat_IO->loadView_Button);
+    g_object_unref(viewmat_IO->saveView_Button);
+    g_object_unref(viewmat_IO->entry_buf_viewmat_file);
     free(viewmat_IO);
     return;
 };
@@ -96,10 +100,9 @@ static void save_viewmatrix_CB(GtkButton *button, gpointer user_data){
     return;
 };
 
-GtkWidget * init_viewmatrix_save_box(struct kemoviewer_gl_type *kemo_gl,
-                                     struct viewmat_file_IO_widgets *viewmat_IO,
-                                     GtkWidget *window){
-    GtkWidget *hbox_viewmat_save;
+struct viewmat_file_IO_widgets * init_viewmatrix_save_box(struct kemoviewer_gl_type *kemo_gl,
+                                                          GtkWidget *window){
+    struct viewmat_file_IO_widgets *viewmat_IO = alloc_viewmat_IO_widgets();
     
     viewmat_IO->entry_buf_viewmat_file = gtk_entry_buffer_new("", -1);
     g_object_set_data(G_OBJECT(viewmat_IO->entry_buf_viewmat_file),
@@ -116,11 +119,9 @@ GtkWidget * init_viewmatrix_save_box(struct kemoviewer_gl_type *kemo_gl,
                      G_CALLBACK(load_viewmatrix_CB), 
                      G_OBJECT(viewmat_IO->entry_buf_viewmat_file));
     
-    hbox_viewmat_save = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(hbox_viewmat_save), 
-                   viewmat_IO->saveView_Button);
-    gtk_box_append(GTK_BOX(hbox_viewmat_save), 
-                   viewmat_IO->loadView_Button);
+    viewmat_IO->box_view_save = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+    gtk_box_append(GTK_BOX(viewmat_IO->box_view_save), viewmat_IO->saveView_Button);
+    gtk_box_append(GTK_BOX(viewmat_IO->box_view_save), viewmat_IO->loadView_Button);
     
-    return hbox_viewmat_save;
+    return viewmat_IO;
 }

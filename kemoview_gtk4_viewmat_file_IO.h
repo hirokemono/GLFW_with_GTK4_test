@@ -26,14 +26,14 @@ struct viewmat_file_IO_widgets{
     GtkEntryBuffer *entry_buf_viewmat_file;
     GtkWidget *saveView_Button;
     GtkWidget *loadView_Button;
+    
+    GtkWidget *box_view_save;
 };
 
 /*  prototypes */
-struct viewmat_file_IO_widgets * init_viewmat_IO_widgets(void);
-void dealloc_viewmat_IO_widgets(struct viewmat_file_IO_widgets *viewmat_IO);
 
-GtkWidget * init_viewmatrix_save_box(struct kemoviewer_gl_type *kemo_gl,
-                                     struct viewmat_file_IO_widgets *viewmat_IO,
-                                     GtkWidget *window);
+struct viewmat_file_IO_widgets * init_viewmatrix_save_box(struct kemoviewer_gl_type *kemo_gl,
+                                                          GtkWidget *window);
+void dealloc_viewmat_IO_widgets(struct viewmat_file_IO_widgets *viewmat_IO);
 
 #endif /*  KEMOVIEW_GTK4_VIEWMAT_FILE_IO_  */

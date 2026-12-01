@@ -39,15 +39,19 @@ struct stereo_view_widgets{
     GtkWidget *hbox_sep_angle;
     
     GtkWidget *vbox_stereo;
+    GtkWidget *frame_stereo;
 };
 
 /*  prototypes */
-struct stereo_view_widgets * init_stereo_view_widgets(void);
-void dealloc_stereo_view_widgets(struct stereo_view_widgets *stereo_menu);
 
-GtkWidget * init_stereo_view_menu_frame(struct kemoviewer_gl_type *kemo_gl,
-                                        struct stereo_view_widgets *stereo_menu);
+struct stereo_view_widgets * init_stereo_view_menu_frame(struct kemoviewer_gl_type *kemo_gl);
+
 void set_gtk4_stereo_viewmat_value(struct kemoviewer_type *kemo_sgl,
                                    struct stereo_view_widgets *stereo_menu);
+void set_GLFW_viewtype(int index_mode, 
+                       struct kemoviewer_gl_type *kemo_gl,
+                       struct stereo_view_widgets *stereo_menu);
+
+void dealloc_stereo_view_widgets(struct stereo_view_widgets *stereo_menu);
 
 #endif /* KEMOVIEW_GTK4_STEREO_VIEW_ */

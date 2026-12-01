@@ -21,6 +21,7 @@
 
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
+#include "kemoview_gtk4_stereo_view.h"
 #include "kemoview_gtk4_viewmatrix_menu.h"
 
 #include "view_modifier_glfw.h"

@@ -25,30 +25,24 @@
 struct rot_view_widgets{
     GtkAdjustment *adj_rotation_x;
     GtkWidget *spin_rotation_x;
-    GtkWidget *hbox_rotation_x;
     
     GtkAdjustment *adj_rotation_y;
     GtkWidget *spin_rotation_y;
-    GtkWidget *hbox_rotation_y;
     
     GtkAdjustment *adj_rotation_z;
     GtkWidget *spin_rotation_z;
-    GtkWidget *hbox_rotation_z;
 	
 	GtkAdjustment *adj_rotation_deg;
 	GtkWidget *spin_rotation_deg;
-	GtkWidget *hbox_rotation_deg;
     
-    GtkWidget *vbox_rotation;
+    GtkWidget *box_rotation;
+    GtkWidget *frame_rotation;
 };
 
 /*  prototypes */
-struct rot_view_widgets * init_rot_view_widgets(void);
-void dealloc_rot_view_widgets(struct rot_view_widgets *rot_view_menu);
-
-GtkWidget * init_rotation_viewmat_menu_frame(struct kemoviewer_gl_type *kemo_gl,
-                                             struct rot_view_widgets *rot_view_menu);
+struct rot_view_widgets * init_rotation_viewmat_menu_frame(struct kemoviewer_gl_type *kemo_gl);
 void set_gtk4_rotation_viewmat_value(struct kemoviewer_type *kemo_sgl,
                                      struct rot_view_widgets *rot_view_menu);
+void dealloc_rot_view_widgets(struct rot_view_widgets *rot_view_menu);
 
 #endif /* KEMOVIEW_GTK4_ROTATION_VIEW_ */

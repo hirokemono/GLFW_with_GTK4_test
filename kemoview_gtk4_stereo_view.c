@@ -10,19 +10,17 @@
  *****************************************************************************************/
 #include "kemoview_gtk4_stereo_view.h"
 
-struct stereo_view_widgets * init_stereo_view_widgets(void){
+static struct stereo_view_widgets * alloc_stereo_view_widgets(void){
     struct stereo_view_widgets *stereo_menu;
     stereo_menu = (struct stereo_view_widgets *) malloc(sizeof(struct stereo_view_widgets));
     if (stereo_menu == NULL) {
         printf("malloc error for stereo_view_widgets \n");
         exit(0);
     }
+    
+    stereo_menu->iflag_updated_eye_separation = 0;
+    stereo_menu->iflag_updated_eye_sep_angle =  0;
     return stereo_menu;
-};
-
-void dealloc_stereo_view_widgets(struct stereo_view_widgets *stereo_menu){
-    free(stereo_menu);
-    return;
 };
 
 
@@ -79,12 +77,8 @@ static void eye_sep_angle_CB(GtkWidget *spin_sep_angle, gpointer user_data){
     return;
 };
 
-GtkWidget * init_stereo_view_menu_frame(struct kemoviewer_gl_type *kemo_gl,
-                                        struct stereo_view_widgets *stereo_menu){
-    GtkWidget *Frame_stereo;
-    
-    stereo_menu->iflag_updated_eye_separation = 0;
-    stereo_menu->iflag_updated_eye_sep_angle =  0;
+struct stereo_view_widgets * init_stereo_view_menu_frame(struct kemoviewer_gl_type *kemo_gl){
+    struct stereo_view_widgets *stereo_menu = alloc_stereo_view_widgets();
     
     stereo_menu->adj_focus =     gtk_adjustment_new( 9.5, 0.0, 1000.0, 0.01, 0.01, 0.0);
     stereo_menu->adj_eye_sep =   gtk_adjustment_new( 0.0, 0.0,  100.0, 0.01, 0.01, 0.0);
@@ -124,12 +118,12 @@ GtkWidget * init_stereo_view_menu_frame(struct kemoviewer_gl_type *kemo_gl,
     gtk_box_append(GTK_BOX(stereo_menu->vbox_stereo), stereo_menu->hbox_eye_sep);
     gtk_box_append(GTK_BOX(stereo_menu->vbox_stereo), stereo_menu->hbox_sep_angle);
     
-    Frame_stereo = gtk_frame_new("Stereo parameter");
-    gtk_frame_set_child(GTK_FRAME(Frame_stereo), stereo_menu->vbox_stereo);
+    stereo_menu->frame_stereo = gtk_frame_new("Stereo parameter");
+    gtk_frame_set_child(GTK_FRAME(stereo_menu->frame_stereo), stereo_menu->vbox_stereo);
     if(kemoview_get_view_type_flag(kemo_gl->kemoview_data) != VIEW_STEREO){
-        gtk_widget_set_sensitive(Frame_stereo, FALSE);
+        gtk_widget_set_sensitive(stereo_menu->frame_stereo, FALSE);
     };
-    return Frame_stereo;
+    return stereo_menu;
 }
 
 void set_gtk4_stereo_viewmat_value(struct kemoviewer_type *kemo_sgl,
@@ -141,5 +135,41 @@ void set_gtk4_stereo_viewmat_value(struct kemoviewer_type *kemo_sgl,
                              kemoview_get_view_parameter(kemo_sgl, ISET_EYESEP, 0));
     gtk_adjustment_set_value(stereo_menu->adj_sep_angle,
                              kemoview_get_view_parameter(kemo_sgl, ISET_EYEAGL, 0));
+    return;
+};
+
+void set_GLFW_viewtype(int index_mode, 
+                       struct kemoviewer_gl_type *kemo_gl,
+                       struct stereo_view_widgets *stereo_menu){
+    set_GLFW_viewtype_mode(index_mode);
+    kemoview_set_viewtype(index_mode, kemo_gl->kemoview_data);
+    draw_full_gl(kemo_gl);
+    
+    if(kemoview_get_view_type_flag(kemo_gl->kemoview_data) == VIEW_STEREO){
+        gtk_widget_set_sensitive(stereo_menu->frame_stereo, TRUE);
+        printf("Stereo turns on %p \n", stereo_menu->frame_stereo);
+    }else{
+        gtk_widget_set_sensitive(stereo_menu->frame_stereo, FALSE);
+    };
+    return;
+}
+
+
+void dealloc_stereo_view_widgets(struct stereo_view_widgets *stereo_menu){
+    g_object_unref(stereo_menu->adj_focus);
+    g_object_unref(stereo_menu->spin_focus);
+    g_object_unref(stereo_menu->hbox_focus);
+    
+    g_object_unref(stereo_menu->adj_eye_sep);
+    g_object_unref(stereo_menu->spin_eye_sep);
+    g_object_unref(stereo_menu->hbox_eye_sep);
+    
+    g_object_unref(stereo_menu->adj_sep_angle);
+    g_object_unref(stereo_menu->spin_sep_angle);
+    g_object_unref(stereo_menu->hbox_sep_angle);
+    
+    g_object_unref(stereo_menu->vbox_stereo);
+    g_object_unref(stereo_menu->frame_stereo);
+    free(stereo_menu);
     return;
 };

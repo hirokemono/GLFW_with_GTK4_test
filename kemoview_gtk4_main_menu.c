@@ -133,6 +133,8 @@ GtkWidget * make_gtk4_main_menu_box(struct kemoviewer_gtk_views *mbot,
     mbot->expander_quilt = init_quilt_menu_expander(kemo_gl, mbot->quilt_gmenu,
                                                     mbot->view_menu, main_window);
     
+    set_viewmatrix_value(kemo_gl->kemoview_data, mbot->view_menu, main_window);
+    
     vbox_menu = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_widget_set_margin_top(vbox_menu,    5);
     gtk_widget_set_margin_bottom(vbox_menu, 5);

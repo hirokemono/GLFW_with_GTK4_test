@@ -69,11 +69,7 @@ struct view_widgets{
     
     
     struct stereo_view_widgets *stereo_menu;
-    GtkWidget *Frame_stereo;
-    
     struct rot_view_widgets *rot_view_menu;
-    GtkWidget *Frame_rotation;
-    
     struct viewmat_file_IO_widgets *viewmat_IO;
     GtkWidget *hbox_viewmatrix_save;
 };

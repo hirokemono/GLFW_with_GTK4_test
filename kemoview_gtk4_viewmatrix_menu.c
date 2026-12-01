@@ -14,17 +14,13 @@ struct view_widgets * init_viewmat_widgets(void){
         printf("malloc error for view_widgets\n");
         exit(0);
     }
-    
-    view_menu->rot_view_menu = init_rot_view_widgets();
-    view_menu->stereo_menu =   init_stereo_view_widgets();
-    view_menu->viewmat_IO =    init_viewmat_IO_widgets();
-    
     return view_menu;
 };
 
 void dealloc_viewmat_widgets(struct view_widgets *view_menu){
     dealloc_stereo_view_widgets(view_menu->stereo_menu);
     dealloc_rot_view_widgets(view_menu->rot_view_menu);
+    dealloc_viewmat_IO_widgets(view_menu->viewmat_IO);
     free(view_menu);
     return;
 };
@@ -297,27 +293,20 @@ GtkWidget * init_viewmatrix_menu_expander(struct kemoviewer_gl_type *kemo_gl,
     view_menu->Frame_eye =      init_eye_position_frame(kemo_gl, view_menu);
     view_menu->Frame_looking =  init_lookat_viewmat_frame(kemo_gl, view_menu);
     view_menu->Frame_scale =    init_scale_viewmat_frame(kemo_gl, view_menu);
-    view_menu->Frame_rotation = init_rotation_viewmat_menu_frame(kemo_gl, 
-                                                                 view_menu->rot_view_menu);
+    view_menu->rot_view_menu =  init_rotation_viewmat_menu_frame(kemo_gl);
     view_menu->Frame_aperture = init_view_aparture_frame(kemo_gl, view_menu);
+    view_menu->stereo_menu =    init_stereo_view_menu_frame(kemo_gl);
+    view_menu->viewmat_IO =     init_viewmatrix_save_box(kemo_gl, window);
     
     GtkWidget *box_view = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_box_append(GTK_BOX(box_view), view_menu->Frame_win);
     gtk_box_append(GTK_BOX(box_view), view_menu->Frame_eye);
     gtk_box_append(GTK_BOX(box_view), view_menu->Frame_looking);
     gtk_box_append(GTK_BOX(box_view), view_menu->Frame_scale);
-    gtk_box_append(GTK_BOX(box_view), view_menu->Frame_rotation);
+    gtk_box_append(GTK_BOX(box_view), view_menu->rot_view_menu->frame_rotation);
     gtk_box_append(GTK_BOX(box_view), view_menu->Frame_aperture);
-    
-    view_menu->Frame_stereo = init_stereo_view_menu_frame(kemo_gl, view_menu->stereo_menu);
-    set_viewmatrix_value(kemo_gl->kemoview_data, view_menu, window);
-    
-    gtk_box_append(GTK_BOX(box_view), view_menu->Frame_stereo);
-    
-    view_menu->hbox_viewmatrix_save = init_viewmatrix_save_box(kemo_gl, 
-                                                               view_menu->viewmat_IO, 
-                                                               window);
-    gtk_box_append(GTK_BOX(box_view), view_menu->hbox_viewmatrix_save);
+    gtk_box_append(GTK_BOX(box_view), view_menu->stereo_menu->frame_stereo);
+    gtk_box_append(GTK_BOX(box_view), view_menu->viewmat_IO->box_view_save);
     
     expander_view = wrap_into_scroll_expansion_gtk4("View parameters", 240, 480,
                                                     window, box_view);
