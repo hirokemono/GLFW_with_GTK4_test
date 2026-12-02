@@ -20,6 +20,7 @@
 #include "view_modifier_glfw.h"
 
 #include "calypso_GTK4.h"
+#include "exp_spin_buttons_gtk4.h"
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_Mesh_color_sel.h"
 #include "kemoview_gtk4_Mesh_polygon_sel.h"
@@ -30,12 +31,10 @@ struct mesh_gtk_menu{
     GtkWidget *spin_dist;
     GtkWidget *spin_num_loop;
     
-    GtkWidget *spin_node_size;
-    GtkWidget *spin_node_digit;
-    
     struct mesh_color_view       *mesh_color_vws;
     struct mesh_polygon_selector *polygon_select_vws;
     
+    struct one_exp_spin_menu     *node_size_vws;
     struct mesh_group_menu       *domain_gmenu;
     struct node_group_menu       *node_grp_gmenu;
     struct mesh_group_menu       *element_grp_gmenu;

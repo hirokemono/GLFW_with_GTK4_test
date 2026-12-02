@@ -83,66 +83,17 @@ static GtkWidget * init_subdomain_color_loop_box(struct kemoviewer_gl_type *kemo
 }
 
 
-static void node_size_CB(GtkWidget *entry, gpointer data)
-{
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) data;
-	double current_size;
-	int i_digit;
-	double floatvalue = gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
-
-	kemoview_get_node_diamater(kemo_gl->kemoview_data, &current_size, &i_digit);
-	kemoview_set_node_diamater(floatvalue, i_digit, kemo_gl->kemoview_data);
-	
-    draw_full_gl(kemo_gl);
-}
-
-static void node_digit_CB(GtkWidget *entry, gpointer data)
-{
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) data;
-	double current_size;
-	int i_digit;
-	int intvalue = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-	
-	kemoview_get_node_diamater(kemo_gl->kemoview_data,
-                               &current_size, &i_digit);
-	kemoview_set_node_diamater(current_size, intvalue,
-                               kemo_gl->kemoview_data);
-	
-    draw_full_gl(kemo_gl);
-}
-
-static void set_mesh_node_size(struct kemoviewer_gl_type *kemo_gl,
-                               struct mesh_gtk_menu *mesh_gmenu){
-	double current_size;
-    int i_digit;
-    kemoview_get_node_diamater(kemo_gl->kemoview_data, &current_size, &i_digit);
+static struct one_exp_spin_menu * init_mesh_node_size_menu(struct kemoviewer_gl_type *kemo_gl){
+    int iflag_allow_negative = 0;
+    struct kv_string *title = kemoview_init_kvstring_by_string("Node size: ");
+    struct one_exp_spin_menu *node_size_vws
+            = init_one_exp_spin_menu(kemo_gl, title, iflag_allow_negative, 
+                                     (void *) &kemoview_set_node_diamater,
+                                     (void *) &kemoview_get_node_diamater);
+    kemoview_free_kvstring(title);
     
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(mesh_gmenu->spin_node_size), current_size);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(mesh_gmenu->spin_node_digit), i_digit);
-    return;
-};
-
-
-static GtkWidget * init_mesh_node_size_box(struct kemoviewer_gl_type *kemo_gl,
-                                           struct mesh_gtk_menu *mesh_gmenu){
-    GtkAdjustment *adj_node_size = gtk_adjustment_new(1, 0, 9, 1, 1, 0);
-    mesh_gmenu->spin_node_size = gtk_spin_button_new(GTK_ADJUSTMENT(adj_node_size), 0, 3);
-    g_signal_connect(mesh_gmenu->spin_node_size, "value-changed",
-                     G_CALLBACK(node_size_CB), (gpointer) kemo_gl);
-    
-    GtkAdjustment *adj_node_digit = gtk_adjustment_new(-3, -10, 10, 1, 1, 0);
-    mesh_gmenu->spin_node_digit = gtk_spin_button_new(GTK_ADJUSTMENT(adj_node_digit), 0, 0);
-    g_signal_connect(mesh_gmenu->spin_node_digit, "value-changed",
-                     G_CALLBACK(node_digit_CB), (gpointer) kemo_gl);
-    
-    GtkWidget *hbox_node_size = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
-    gtk_box_append(GTK_BOX(hbox_node_size), gtk_label_new("Node size: "));
-    gtk_box_append(GTK_BOX(hbox_node_size), mesh_gmenu->spin_node_size);
-    gtk_box_append(GTK_BOX(hbox_node_size), gtk_label_new("x 10^ "));
-    gtk_box_append(GTK_BOX(hbox_node_size), mesh_gmenu->spin_node_digit);
-    return hbox_node_size;
+    return node_size_vws;
 }
-
 
 
 struct mesh_gtk_menu * init_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
@@ -151,8 +102,8 @@ struct mesh_gtk_menu * init_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
     
     GtkWidget *hbox_distance =  init_subdomain_distance_box(kemo_gl, mesh_gmenu);
     GtkWidget *hbox_num_loop =  init_subdomain_color_loop_box(kemo_gl, mesh_gmenu);
-    GtkWidget *hbox_node_size = init_mesh_node_size_box(kemo_gl, mesh_gmenu);
     
+    mesh_gmenu->node_size_vws =      init_mesh_node_size_menu(kemo_gl);
     mesh_gmenu->mesh_color_vws =     init_mesh_color_views(kemo_gl);
     mesh_gmenu->polygon_select_vws = init_polygon_select_views(kemo_gl);
     mesh_gmenu->domain_gmenu =       init_gtk_mesh_group_menu(kemo_gl, window, 
@@ -172,7 +123,7 @@ struct mesh_gtk_menu * init_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box),
                    mesh_gmenu->polygon_select_vws->polygon_sel_box);
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), hbox_distance);
-    gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), hbox_node_size);
+    gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), mesh_gmenu->node_size_vws->box_exp_menu);
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), mesh_gmenu->mesh_color_vws->mesh_color_box);
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), hbox_num_loop);
     
@@ -185,8 +136,9 @@ void set_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
                        struct mesh_gtk_menu *mesh_gmenu){
     set_subdomain_distance_menu(kemo_gl, mesh_gmenu);
     set_subdomain_color_loop_menu(kemo_gl, mesh_gmenu);
-    set_mesh_node_size(kemo_gl, mesh_gmenu);
     
+    set_one_exp_spin_menu(kemo_gl, (void *) &kemoview_get_node_diamater,
+                          mesh_gmenu->node_size_vws);
     set_mesh_color_dropdown(kemo_gl, mesh_gmenu->mesh_color_vws);
     set_polygon_select_dropdown(kemo_gl, mesh_gmenu->polygon_select_vws);
     set_gtk_mesh_group_menu(kemo_gl, mesh_gmenu->domain_gmenu);
@@ -196,6 +148,7 @@ void set_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
 };
 
 void dealloc_mesh_menu(struct mesh_gtk_menu *mesh_gmenu){
+    dealloc_one_exp_spin_menu(mesh_gmenu->node_size_vws);
     dealloc_mesh_color_views(mesh_gmenu->mesh_color_vws);
     dealloc_mesh_polygon_selector(mesh_gmenu->polygon_select_vws);
     dealloc_mesh_group_menu(mesh_gmenu->domain_gmenu);
@@ -206,8 +159,6 @@ void dealloc_mesh_menu(struct mesh_gtk_menu *mesh_gmenu){
     g_object_unref(mesh_gmenu->spin_dist);
     g_object_unref(mesh_gmenu->spin_num_loop);
     g_object_unref(mesh_gmenu->mesh_menu_box);
-    g_object_unref(mesh_gmenu->spin_node_size);
-    g_object_unref(mesh_gmenu->spin_node_digit);
     
     free(mesh_gmenu);
     return;

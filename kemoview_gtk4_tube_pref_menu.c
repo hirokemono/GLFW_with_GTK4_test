@@ -30,38 +30,6 @@ static void nTubeCornerChange_CB(GtkWidget *entry, gpointer data)
     return;
 }
 
-static void coasttube_thickness_CB(GtkWidget *entry, gpointer data)
-{
-    double current_thick;
-    int current_digit;
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) data;
-    
-    double thick_in = gtk_spin_button_get_value(GTK_SPIN_BUTTON(entry));
-    if(thick_in < 0) return;
-    
-    kemoview_get_coastline_thickness_w_exp(kemo_gl->kemoview_data,
-                                           &current_thick, &current_digit);
-    kemoview_set_coastline_thickness_w_exp(thick_in, current_digit,
-                                           kemo_gl->kemoview_data);
-
-    draw_full_gl(kemo_gl);
-}
-
-static void coasttube_digit_CB(GtkWidget *entry, gpointer data)
-{
-    double current_thick;
-    int current_digit;
-    struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) data;
-    
-    int in_digit = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(entry));
-    kemoview_get_coastline_thickness_w_exp(kemo_gl->kemoview_data,
-                                           &current_thick, &current_digit);
-    kemoview_set_coastline_thickness_w_exp(current_thick, in_digit,
-                                           kemo_gl->kemoview_data);
-    
-    draw_full_gl(kemo_gl);
-}
-
 
 struct tube_pref_menu * init_tube_pref_menu(struct kemoviewer_gl_type *kemo_gl){
     struct tube_pref_menu *tube_menu_vws = alloc_tube_pref_menu();

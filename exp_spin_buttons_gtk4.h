@@ -61,6 +61,6 @@ void set_one_exp_spin_menu(struct kemoviewer_gl_type *kemo_gl,
                            void *(*get_exp_func)(struct kemoviewer_type *kemoviewer,
                                                  double *value, int *i_digit),
                            struct one_exp_spin_menu *one_exp_spin_vws);
-    void dealloc_one_exp_spin_menu(struct one_exp_spin_menu *one_exp_spin_vws);
+void dealloc_one_exp_spin_menu(struct one_exp_spin_menu *one_exp_spin_vws);
 
 #endif  /*  EXP_SPIN_BUTTONS_GTK4_  */
