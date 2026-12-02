@@ -83,19 +83,6 @@ static GtkWidget * init_subdomain_color_loop_box(struct kemoviewer_gl_type *kemo
 }
 
 
-static struct one_exp_spin_menu * init_mesh_node_size_menu(struct kemoviewer_gl_type *kemo_gl){
-    int iflag_allow_negative = 0;
-    struct kv_string *title = kemoview_init_kvstring_by_string("Node size: ");
-    struct one_exp_spin_menu *node_size_vws
-            = init_one_exp_spin_menu(kemo_gl, title, iflag_allow_negative, 
-                                     (void *) &kemoview_set_node_diamater,
-                                     (void *) &kemoview_get_node_diamater);
-    kemoview_free_kvstring(title);
-    
-    return node_size_vws;
-}
-
-
 struct mesh_gtk_menu * init_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
                                           GtkWidget *window){
     struct mesh_gtk_menu *mesh_gmenu = alloc_mesh_menu();
@@ -103,7 +90,12 @@ struct mesh_gtk_menu * init_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
     GtkWidget *hbox_distance =  init_subdomain_distance_box(kemo_gl, mesh_gmenu);
     GtkWidget *hbox_num_loop =  init_subdomain_color_loop_box(kemo_gl, mesh_gmenu);
     
-    mesh_gmenu->node_size_vws =      init_mesh_node_size_menu(kemo_gl);
+    int iflag_allow_negative = 0;
+    mesh_gmenu->node_size_vws
+            = init_one_exp_spin_menu(kemo_gl, "Node size: ", iflag_allow_negative, 
+                                     (void *) &kemoview_set_node_diamater,
+                                     (void *) &kemoview_get_node_diamater);
+    
     mesh_gmenu->mesh_color_vws =     init_mesh_color_views(kemo_gl);
     mesh_gmenu->polygon_select_vws = init_polygon_select_views(kemo_gl);
     mesh_gmenu->domain_gmenu =       init_gtk_mesh_group_menu(kemo_gl, window, 
@@ -127,8 +119,6 @@ struct mesh_gtk_menu * init_gtk_mesh_menu(struct kemoviewer_gl_type *kemo_gl,
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), mesh_gmenu->mesh_color_vws->mesh_color_box);
     gtk_box_append(GTK_BOX(mesh_gmenu->mesh_menu_box), hbox_num_loop);
     
-    
-    set_gtk_mesh_menu(kemo_gl, mesh_gmenu);
     return mesh_gmenu;
 }
 

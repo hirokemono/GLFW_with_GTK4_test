@@ -31,11 +31,11 @@ static GtkWidget * set_mesh_menu_box(struct kemoviewer_gl_type *kemo_gl,
                      G_CALLBACK(close_mesh_CB), mesh_win_vws->meshWin);
     
     mesh_win_vws->mesh_gmenu = init_gtk_mesh_menu(kemo_gl, mesh_win_vws->meshWin);
+    set_gtk_mesh_menu(kemo_gl, mesh_win_vws->mesh_gmenu);
     
     GtkWidget *fline_hbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_box_append(GTK_BOX(fline_hbox), mesh_win_vws->closeButton);
     gtk_box_append(GTK_BOX(fline_hbox), mesh_win_vws->mesh_gmenu->mesh_menu_box);
-    
     return fline_hbox;
 }
 

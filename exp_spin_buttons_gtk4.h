@@ -51,7 +51,7 @@ void set_exp_spin_views(struct kemoviewer_gl_type *kemo_gl,
 void dealloc_exp_spin_views(struct exp_spin_views *exp_spin_vws);
 
 struct one_exp_spin_menu * init_one_exp_spin_menu(struct kemoviewer_gl_type *kemo_gl,
-                                                  struct kv_string *title,
+                                                  const char *title,
                                                   int iflag_allow_negative,
                                                   void *(*set_exp_func)(double  value, int  i_digit,
                                                                         struct kemoviewer_type *kemoviewer),

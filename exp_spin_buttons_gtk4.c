@@ -81,8 +81,8 @@ struct exp_spin_views * init_exp_spin_views(struct kemoviewer_gl_type *kemo_gl,
 	g_object_set_data(G_OBJECT(exp_spin_vws->spin_exp_buf), "set_exp", (gpointer) set_exp_func);
 	g_object_set_data(G_OBJECT(exp_spin_vws->spin_exp_buf), "get_exp", (gpointer) get_exp_func);
     
-    exp_spin_vws->adjust_value =  gtk_adjustment_new(0.0, min_value, 10.0, 1, 1, 0.0);
-    exp_spin_vws->adjust_digit =  gtk_adjustment_new(0, -30, 30, 1, 1, 0.0);
+    exp_spin_vws->adjust_value =  gtk_adjustment_new(1.0, min_value, 10.0, 0.5, 1, 1);
+    exp_spin_vws->adjust_digit =  gtk_adjustment_new(0, -30, 30, 1, 1, 1);
     
     exp_spin_vws->spin_exp_value = gtk_spin_button_new(exp_spin_vws->adjust_value, 1.5, 2);
     g_signal_connect(G_OBJECT(exp_spin_vws->spin_exp_value), "value-changed",
@@ -130,7 +130,7 @@ static struct one_exp_spin_menu * alloc_one_exp_spin_menu(void){
 };
 
 struct one_exp_spin_menu * init_one_exp_spin_menu(struct kemoviewer_gl_type *kemo_gl,
-                                                  struct kv_string *title,
+                                                  const char *title,
                                                   int iflag_allow_negative,
                                                   void *(*set_exp_func)(double  value, int  i_digit,
                                                                         struct kemoviewer_type *kemoviewer),
@@ -142,13 +142,13 @@ struct one_exp_spin_menu * init_one_exp_spin_menu(struct kemoviewer_gl_type *kem
                                                          set_exp_func, get_exp_func);
 //    set_one_exp_spin_menu(kemo_gl, get_exp_func, one_exp_spin_vws);
     
-    one_exp_spin_vws->title_exp_menu = gtk_label_new(title->string);
+    one_exp_spin_vws->title_exp_menu = gtk_label_new(title);
     
     one_exp_spin_vws->box_exp_menu = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
     gtk_box_append(GTK_BOX(one_exp_spin_vws->box_exp_menu), one_exp_spin_vws->title_exp_menu);
     gtk_box_append(GTK_BOX(one_exp_spin_vws->box_exp_menu), one_exp_spin_vws->exp_spin_vws->spin_exp_value);
-    gtk_box_append(GTK_BOX(one_exp_spin_vws->box_exp_menu), one_exp_spin_vws->exp_spin_vws->spin_exp_digit);
     gtk_box_append(GTK_BOX(one_exp_spin_vws->box_exp_menu), one_exp_spin_vws->exp_spin_vws->string_power10);
+    gtk_box_append(GTK_BOX(one_exp_spin_vws->box_exp_menu), one_exp_spin_vws->exp_spin_vws->spin_exp_digit);
     return one_exp_spin_vws;
 };
 
