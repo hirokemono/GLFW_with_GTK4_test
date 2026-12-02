@@ -20,10 +20,9 @@
 #include "view_modifier_glfw.h"
 
 #include "calypso_GTK4.h"
-#include "calypso_GTK4.h"
+#include "exp_spin_buttons_gtk4.h"
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_colorbar_switch.h"
-#include "kemoview_gtk4_Fline_thickness.h"
 #include "kemoview_gtk4_Tracer_increment.h"
 #include "kemoview_gtk4_Tracer_ref_vector.h"
 #include "kemoview_gtk4_color_menu.h"
@@ -36,8 +35,7 @@ struct tracer_gtk_menu{
     GtkWidget *vector_hbox;
     
     struct colorbar_sw_view          *tracer_cbar_sw_vws;
-    
-    struct line_thickness_menu       *thickness_vws;
+    struct one_exp_spin_menu         *tracer_size_vws;
     struct tracer_ref_vector_menu    *tracer_refvect_vws;
     struct tracer_vec_increment_menu *tracer_increment_vws;
     

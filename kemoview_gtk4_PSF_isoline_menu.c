@@ -34,7 +34,6 @@ struct psf_isoline_gtk_menu * init_isoline_menu_expander(struct kemoviewer_gl_ty
     gtk_box_append(GTK_BOX(isoline_box), psf_isoline_menu->isoline_sw->hbox_zero);
     gtk_box_append(GTK_BOX(isoline_box), psf_isoline_menu->isoline_color_vws->hbox_color);
     gtk_box_append(GTK_BOX(isoline_box), psf_isoline_menu->isoline_param_vws->hbox_nline);
-    gtk_box_append(GTK_BOX(isoline_box), psf_isoline_menu->isoline_param_vws->hbox_width);
     
     psf_isoline_menu->expander_iso = wrap_into_scroll_expansion_gtk4("Isolines", 360, 220,
                                                                      window, isoline_box);

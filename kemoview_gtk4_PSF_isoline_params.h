@@ -21,15 +21,14 @@
 #include "view_modifier_glfw.h"
 
 #include "calypso_GTK4.h"
+#include "exp_spin_buttons_gtk4.h"
 #include "kemoview_gtk4_routines.h"
 
 struct psf_isoline_param_menu{
-    GtkWidget *spin_nline;
-    GtkWidget *spin_width;
-    GtkWidget *spin_digit;
+    struct exp_spin_views *isoline_thick_vws;
     
+    GtkWidget *spin_nline;
     GtkWidget *hbox_nline;
-    GtkWidget *hbox_width;
 };
 
 /*  prototypes  */

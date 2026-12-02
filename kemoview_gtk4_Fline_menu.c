@@ -53,11 +53,14 @@ struct fieldline_gtk_menu * init_fieldline_menu_hbox(struct kemoviewer_gl_type *
                                                      GtkWidget *flineWin){
     struct fieldline_gtk_menu *fline_gmenu = alloc_fieldline_gtk_menu();
     init_fieldtube_switch_hbox(kemo_gl, fline_gmenu);
+    int iflag_allow_negative = 0;
     
     fline_gmenu->fline_cbar_sw_vws = init_colorbar_switch_hbox(kemo_gl, 
                                                                &fline_gmenu->id_fline_mode);
-    fline_gmenu->thickness_vws = init_line_thickness_hbox(kemo_gl, 
-                                                          &fline_gmenu->id_fline_mode);
+    fline_gmenu->fline_width_vws
+            = init_one_exp_spin_menu(kemo_gl, "Tube thickness: ", iflag_allow_negative,
+                                     (void *) &kemoview_set_Fline_line_width_w_exp,
+                                     (void *) &kemoview_get_Fline_line_width_w_exp);
     
     
     fline_gmenu->fline_range_vws = init_gtk_range_view(kemo_gl,
@@ -72,7 +75,7 @@ struct fieldline_gtk_menu * init_fieldline_menu_hbox(struct kemoviewer_gl_type *
     
     GtkWidget *menu_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_box_append(GTK_BOX(menu_box), fline_gmenu->hbox_fline_tube);
-    gtk_box_append(GTK_BOX(menu_box), fline_gmenu->thickness_vws->hbox_thickness);
+    gtk_box_append(GTK_BOX(menu_box), fline_gmenu->fline_width_vws->box_exp_menu);
     gtk_box_append(GTK_BOX(menu_box), fline_gmenu->fline_cbar_sw_vws->cbar_sw_hbox);
     
     gtk_box_append(GTK_BOX(menu_box), fline_gmenu->fline_sf_color_vws->hbox_sf_color);
@@ -88,8 +91,9 @@ void set_fieldline_menu_parameters(struct kemoviewer_gl_type *kemo_gl,
     set_fieldtube_switch(kemo_gl, fline_gmenu);
     set_colorbar_switch(kemo_gl, fline_gmenu->id_fline_mode, 
                         fline_gmenu->fline_cbar_sw_vws);
-    set_line_thickness_menu(kemo_gl, fline_gmenu->id_fline_mode, 
-                            fline_gmenu->thickness_vws);
+    set_one_exp_spin_menu(kemo_gl,
+                          (void *) &kemoview_get_Fline_line_width_w_exp,
+                          fline_gmenu->fline_width_vws);
     
     set_gtk4_fline_surf_color_sel(kemo_gl, fline_gmenu->id_fline_mode,
                                   fline_gmenu->fline_sf_color_vws);
@@ -106,7 +110,7 @@ void dealloc_fieldline_gtk_menu(struct fieldline_gtk_menu *fline_gmenu){
     dealloc_psf_surf_color_views(fline_gmenu->fline_sf_color_vws);
     dealloc_colormap_views(fline_gmenu->fline_color_vws);
     dealloc_colorbar_sw_view(fline_gmenu->fline_cbar_sw_vws);
-    dealloc_line_thickness_menu(fline_gmenu->thickness_vws);
+    dealloc_one_exp_spin_menu(fline_gmenu->fline_width_vws);
     g_object_unref(fline_gmenu->switch_tube);
     g_object_unref(fline_gmenu->hbox_fline_tube);
     g_object_unref(fline_gmenu->fline_color_frame);

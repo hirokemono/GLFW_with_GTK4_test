@@ -20,8 +20,8 @@
 #include "view_modifier_glfw.h"
 
 #include "calypso_GTK4.h"
+#include "exp_spin_buttons_gtk4.h"
 #include "kemoview_gtk4_colorbar_switch.h"
-#include "kemoview_gtk4_Fline_thickness.h"
 #include "kemoview_gtk4_Tracer_increment.h"
 #include "kemoview_gtk4_Tracer_ref_vector.h"
 #include "kemoview_gtk4_color_menu.h"
@@ -34,7 +34,7 @@ struct fieldline_gtk_menu{
     GtkWidget *hbox_fline_tube;
     
     struct colorbar_sw_view    *fline_cbar_sw_vws;
-    struct line_thickness_menu *thickness_vws;
+    struct one_exp_spin_menu   *fline_width_vws;
     
     struct surface_range_view     *fline_range_vws;
     struct psf_surface_color_view *fline_sf_color_vws;

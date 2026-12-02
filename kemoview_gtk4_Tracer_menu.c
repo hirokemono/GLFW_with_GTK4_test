@@ -67,11 +67,15 @@ struct tracer_gtk_menu * init_tracer_menu_hbox(struct kemoviewer_gl_type *kemo_g
                                                GtkWidget *tracerWin){
     struct tracer_gtk_menu *tracer_gmenu = alloc_tracer_gtk_menu();
     init_tracer_vector_mode_switch(kemo_gl, tracer_gmenu);
+    int iflag_allow_negative = 0;
     
-    tracer_gmenu->tracer_cbar_sw_vws = init_colorbar_switch_hbox(kemo_gl,
-                                                                 &tracer_gmenu->id_tracer_mode);
-    tracer_gmenu->thickness_vws =      init_line_thickness_hbox(kemo_gl, 
-                                                                &tracer_gmenu->id_tracer_mode);
+    tracer_gmenu->tracer_cbar_sw_vws =   init_colorbar_switch_hbox(kemo_gl,
+                                                                   &tracer_gmenu->id_tracer_mode);
+    tracer_gmenu->tracer_size_vws
+            = init_one_exp_spin_menu(kemo_gl, "Tracer size: ", iflag_allow_negative, 
+                                     (void *) &kemoview_set_Tracer_line_width_w_exp,
+                                     (void *) &kemoview_get_Tracer_line_width_w_exp);
+    
     tracer_gmenu->tracer_refvect_vws =   init_tracer_ref_vector_hbox(kemo_gl);
     tracer_gmenu->tracer_increment_vws = init_tracer_vec_increment_hbox(kemo_gl);
     
@@ -89,7 +93,7 @@ struct tracer_gtk_menu * init_tracer_menu_hbox(struct kemoviewer_gl_type *kemo_g
     
     GtkWidget *menu_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_cbar_sw_vws->cbar_sw_hbox);
-    gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->thickness_vws->hbox_thickness);
+    gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_size_vws->box_exp_menu);
     gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->vector_hbox);
     gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_refvect_vws->hbox_ref_vect);
     gtk_box_append(GTK_BOX(menu_box), tracer_gmenu->tracer_increment_vws->hbox_vect_inc);
@@ -105,9 +109,10 @@ void set_tracer_menu_parameters(struct kemoviewer_gl_type *kemo_gl,
                                 struct tracer_gtk_menu *tracer_gmenu){
     set_colorbar_switch(kemo_gl, tracer_gmenu->id_tracer_mode, 
                         tracer_gmenu->tracer_cbar_sw_vws);
+    set_one_exp_spin_menu(kemo_gl,
+                          (void *) &kemoview_get_Tracer_line_width_w_exp,
+                          tracer_gmenu->tracer_size_vws);
     set_tracer_vector_mode_switch(kemo_gl, tracer_gmenu);
-    set_line_thickness_menu(kemo_gl, tracer_gmenu->id_tracer_mode,
-                            tracer_gmenu->thickness_vws);
     set_tracer_ref_vector_menu(kemo_gl, tracer_gmenu->tracer_refvect_vws);
     set_tracer_vec_increment_menu(kemo_gl, tracer_gmenu->tracer_increment_vws);
     
@@ -127,7 +132,7 @@ void dealloc_tracer_menu_parameters(struct tracer_gtk_menu *tracer_gmenu){
     
     dealloc_colorbar_sw_view(tracer_gmenu->tracer_cbar_sw_vws);
     
-    dealloc_line_thickness_menu(tracer_gmenu->thickness_vws);
+    dealloc_one_exp_spin_menu(tracer_gmenu->tracer_size_vws);
     dealloc_tracer_ref_vector_menu(tracer_gmenu->tracer_refvect_vws);
     dealloc_tracer_vec_increment_menu(tracer_gmenu->tracer_increment_vws);
     
