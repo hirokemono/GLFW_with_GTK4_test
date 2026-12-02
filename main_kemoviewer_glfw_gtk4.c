@@ -1,5 +1,5 @@
 
-/* kemoviewer_glfw_gtk4.c */
+/* main_kemoviewer_glfw_gtk4.c */
 
 #include "kemo_mesh_viewer_glfw_gtk4.h"
 

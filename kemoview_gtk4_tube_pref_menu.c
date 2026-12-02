@@ -73,31 +73,42 @@ struct tube_pref_menu * init_tube_pref_menu(struct kemoviewer_gl_type *kemo_gl){
     int ncorner = kemoview_get_view_integer(kemo_gl->kemoview_data,
                                             NUM_TUBE_CORNERS_FLAG);
     
-    GtkAdjustment *adj_thick =  gtk_adjustment_new(current_thick, 0, 9, 1, 1, 0.0);
-    GtkAdjustment *adj_digit =  gtk_adjustment_new(current_digit, -30, 30, 1, 1, 0.0);
     GtkAdjustment *adj_corner = gtk_adjustment_new(ncorner, 1, 24, 1, 1, 0.0);
-    
-
-    tube_menu_vws->spin_nTubeCorner = gtk_spin_button_new(GTK_ADJUSTMENT(adj_corner),0,0);
+    tube_menu_vws->spin_nTubeCorner = gtk_spin_button_new(adj_corner, 0, 0);
     g_signal_connect(tube_menu_vws->spin_nTubeCorner, "value-changed",
                      G_CALLBACK(nTubeCornerChange_CB), (gpointer) kemo_gl);
+    
+    int iflag_allow_negative = 0;
+    tube_menu_vws->tube_exp_vws = init_exp_spin_views(kemo_gl, iflag_allow_negative,
+                                                      (void *) &kemoview_set_coastline_thickness_w_exp,
+                                                      (void *) &kemoview_get_coastline_thickness_w_exp);
+    
+    /*
+    GtkAdjustment *adj_thick =  gtk_adjustment_new(current_thick, 0, 9, 1, 1, 0.0);
+    GtkAdjustment *adj_digit =  gtk_adjustment_new(current_digit, -30, 30, 1, 1, 0.0);
     tube_menu_vws->spin_cline_thick = gtk_spin_button_new(adj_thick, 0, 0);
+    tube_menu_vws->spin_cline_digit = gtk_spin_button_new(adj_digit, 0, 0);
     
     g_signal_connect(tube_menu_vws->spin_cline_thick, "value-changed",
                      G_CALLBACK(coasttube_thickness_CB), (gpointer) kemo_gl);
-    
-    tube_menu_vws->spin_cline_digit = gtk_spin_button_new(adj_digit, 0, 0);
     g_signal_connect(tube_menu_vws->spin_cline_digit, "value-changed",
                      G_CALLBACK(coasttube_digit_CB), (gpointer) kemo_gl);
+    */
     
     GtkWidget *grid_tube_param = gtk_grid_new();
     gtk_grid_attach(GTK_GRID(grid_tube_param), gtk_label_new("# of tube corners:  "), 0, 0, 2, 1);
     gtk_grid_attach(GTK_GRID(grid_tube_param), tube_menu_vws->spin_nTubeCorner,       3, 0, 1, 1);
     
-    gtk_grid_attach(GTK_GRID(grid_tube_param), gtk_label_new("Thickness: "),          0, 1, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid_tube_param), tube_menu_vws->spin_cline_thick,       1, 1, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid_tube_param), gtk_label_new("X 10^"),                2, 1, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid_tube_param), tube_menu_vws->spin_cline_digit,       3, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_tube_param), gtk_label_new("Thickness: "), 0, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_tube_param),
+                    tube_menu_vws->tube_exp_vws->spin_exp_value,             1, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_tube_param),
+                    tube_menu_vws->tube_exp_vws->string_power10,             2, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_tube_param),
+                    tube_menu_vws->tube_exp_vws->spin_exp_digit,             3, 1, 1, 1);
+//    gtk_grid_attach(GTK_GRID(grid_tube_param), tube_menu_vws->spin_cline_thick,       1, 1, 1, 1);
+//    gtk_grid_attach(GTK_GRID(grid_tube_param), gtk_label_new("X 10^"),                2, 1, 1, 1);
+//    gtk_grid_attach(GTK_GRID(grid_tube_param), tube_menu_vws->spin_cline_digit,       3, 1, 1, 1);
     
     tube_menu_vws->frame_tube_pref = wrap_into_frame_gtk4("Tube parameters", grid_tube_param);
     return tube_menu_vws;
@@ -107,9 +118,14 @@ void set_tube_pref_menu(struct kemoviewer_gl_type *kemo_gl,
                         struct tube_pref_menu *tube_menu_vws){
     int ncorner = kemoview_get_view_integer(kemo_gl->kemoview_data,
                                             NUM_TUBE_CORNERS_FLAG);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(tube_menu_vws->spin_cline_digit),
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(tube_menu_vws->spin_nTubeCorner),
                               (double) ncorner);
     
+    set_exp_spin_views(kemo_gl, 
+                       (void *) &kemoview_get_coastline_thickness_w_exp,
+                       tube_menu_vws->tube_exp_vws);
+    
+    /*
     double current_thick;
     int    current_digit;
     kemoview_get_coastline_thickness_w_exp(kemo_gl->kemoview_data,
@@ -118,13 +134,16 @@ void set_tube_pref_menu(struct kemoviewer_gl_type *kemo_gl,
                               current_thick);
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(tube_menu_vws->spin_cline_digit),
                               (double) current_digit);
+    */
 }
 
 void dealloc_tube_pref_menu(struct tube_pref_menu *tube_menu_vws){
+    dealloc_exp_spin_views(tube_menu_vws->tube_exp_vws);
+    
     g_object_unref(tube_menu_vws->frame_tube_pref);
     g_object_unref(tube_menu_vws->spin_nTubeCorner);
-    g_object_unref(tube_menu_vws->spin_cline_thick);
-    g_object_unref(tube_menu_vws->spin_cline_digit);
+//    g_object_unref(tube_menu_vws->spin_cline_thick);
+//    g_object_unref(tube_menu_vws->spin_cline_digit);
     free(tube_menu_vws);
     return;
 };

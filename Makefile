@@ -53,6 +53,7 @@ columnview_opacitymap.c               \
 columnview_light_positions.c          \
 columnview_draw_node.c                \
 columnview_draw_mesh.c                \
+exp_spin_buttons_gtk4.c               \
 kemoview_cairo_colormap.c             \
 kemoview_gtk4_routines.c              \
 kemoview_gtk4_colorsel.c              \
@@ -122,7 +123,7 @@ kemoview_gtk4_fileselector.c          \
 kemoview_gtk4_main_menu.c             \
 \
 kemo_mesh_viewer_glfw_gtk4.c          \
-kemoviewer_glfw_gtk4.c
+main_kemoviewer_glfw_gtk4.c
 
 SRC_CV3 = \
 calypso_GTK4.c \
@@ -245,5 +246,5 @@ clean:
 	rm -rf color_dialog_test*
 	rm -rf columnview_test_*
 	for target in $(TARGET); do \
-		(rm -fr $${target} $${target}.d*) \
+		(rm -fr $${target}*) \
 	done; \

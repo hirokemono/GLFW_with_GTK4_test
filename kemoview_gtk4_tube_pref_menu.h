@@ -21,9 +21,12 @@
 
 #include "calypso_GTK4.h"
 #include "kemoview_gtk4_routines.h"
+#include "exp_spin_buttons_gtk4.h"
 
 
 struct tube_pref_menu{
+    struct exp_spin_views *tube_exp_vws;
+    
     GtkWidget *spin_nTubeCorner;
     GtkWidget *spin_cline_thick;
     GtkWidget *spin_cline_digit;
