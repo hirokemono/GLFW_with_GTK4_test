@@ -11,6 +11,17 @@
 #include "kemoview_gtk4_axis_prefs_menu.h"
 
 
+static struct axis_position_menu * alloc_axis_position_menu(void){
+    struct axis_position_menu *axis_position_vws;
+    axis_position_vws = (struct axis_position_menu *) malloc(sizeof(struct axis_position_menu));
+    if (axis_position_vws == NULL) {
+        printf("malloc error for axis_position_menu \n");
+        exit(0);
+    }
+    return axis_position_vws;
+};
+
+
 static void axis_thickness_CB(GtkWidget *entry, gpointer user_data)
 {
     struct kemoviewer_gl_type *kemo_gl = (struct kemoviewer_gl_type *) user_data;
@@ -40,42 +51,27 @@ static void axis_digit_CB(GtkWidget *entry, gpointer user_data)
     draw_full_gl(kemo_gl);
 }
 
-static struct axis_position_menu * alloc_axis_position_menu(void){
-    struct axis_position_menu *axis_position_vws;
-    axis_position_vws = (struct axis_position_menu *) malloc(sizeof(struct axis_position_menu));
-    if (axis_position_vws == NULL) {
-        printf("malloc error for axis_position_menu \n");
-        exit(0);
-    }
-    return axis_position_vws;
-};
-
 struct axis_position_menu * init_axis_position_menu(struct kemoviewer_gl_type *kemo_gl){
     struct axis_position_menu *axis_position_vws = alloc_axis_position_menu();
     
-    int iflag_lowerleft = kemoview_get_object_property_flags(kemo_gl->kemoview_data, AXIS_POSITION);
-    axis_position_vws->dropdown_axispos = init_axis_position_button(kemo_gl, &iflag_lowerleft);
-    
-    GtkAdjustment *adj_thick = gtk_adjustment_new(1, 0, 9, 1, 1, 0);
-    axis_position_vws->spin_axis_thick = gtk_spin_button_new(GTK_ADJUSTMENT(adj_thick), 0, 0);
-    gtk_editable_set_width_chars(GTK_EDITABLE(axis_position_vws->spin_axis_thick), 1);
-    g_signal_connect(axis_position_vws->spin_axis_thick, "value-changed",
-                     G_CALLBACK(axis_thickness_CB), (gpointer) kemo_gl);
-    
-    GtkAdjustment *adj_digit = gtk_adjustment_new(-3, -30, 30, 1, 1, 0.0);
-    axis_position_vws->spin_axis_digit = gtk_spin_button_new(GTK_ADJUSTMENT(adj_digit), 0, 0);
-    gtk_editable_set_width_chars(GTK_EDITABLE(axis_position_vws->spin_axis_digit), 3);
-    g_signal_connect(axis_position_vws->spin_axis_digit, "value-changed",
-                     G_CALLBACK(axis_digit_CB), (gpointer) kemo_gl);
+    int iflag_allow_negative = 0;
+    axis_position_vws->axis_thick_vws = init_exp_spin_views(kemo_gl,
+                                                            iflag_allow_negative,
+                                                            (void *) &kemoview_set_axis_thickness_w_exp,
+                                                            (void *) &kemoview_get_axis_thickness_w_exp);
+    axis_position_vws->dropdown_axispos = init_axis_position_button(kemo_gl);
     
     GtkWidget *grid_axis_pref = gtk_grid_new();
     gtk_grid_attach(GTK_GRID(grid_axis_pref), gtk_label_new("Axis position: "),    0, 0, 2, 1);
     gtk_grid_attach(GTK_GRID(grid_axis_pref), axis_position_vws->dropdown_axispos, 3, 0, 1, 1);
     
-    gtk_grid_attach(GTK_GRID(grid_axis_pref), gtk_label_new("Thickness: "),        0, 1, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid_axis_pref), axis_position_vws->spin_axis_thick,  1, 1, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid_axis_pref), gtk_label_new("X 10^"),              2, 1, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid_axis_pref), axis_position_vws->spin_axis_digit,  3, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_axis_pref), gtk_label_new("Thickness: "), 0, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_axis_pref),
+                    axis_position_vws->axis_thick_vws->spin_exp_value,      1, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_axis_pref),
+                    axis_position_vws->axis_thick_vws->string_power10,      2, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid_axis_pref),
+                    axis_position_vws->axis_thick_vws->spin_exp_digit,      3, 1, 1, 1);
     
     axis_position_vws->frame_spin_axis = wrap_into_frame_gtk4("Axis parameters", grid_axis_pref);
     return axis_position_vws;
@@ -83,22 +79,18 @@ struct axis_position_menu * init_axis_position_menu(struct kemoviewer_gl_type *k
 
 void set_axis_position_menu(struct kemoviewer_gl_type *kemo_gl,
                             struct axis_position_menu *axis_position_vws){
-    double current_thick;
-    int    current_digit;
-    kemoview_get_axis_thickness_w_exp(kemo_gl->kemoview_data,
-                                      &current_thick, &current_digit);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(axis_position_vws->spin_axis_thick), 
-                              (int) current_thick);
-    gtk_spin_button_set_value(GTK_SPIN_BUTTON(axis_position_vws->spin_axis_digit), 
-                              (double) current_digit);
+    set_axis_position_button(kemo_gl, axis_position_vws->dropdown_axispos);
+    set_exp_spin_views(kemo_gl, 
+                       (void *) &kemoview_get_axis_thickness_w_exp,
+                       axis_position_vws->axis_thick_vws);
     return;
 }
 
 void dealloc_axis_position_menu(struct axis_position_menu *axis_position_vws){
+    dealloc_exp_spin_views(axis_position_vws->axis_thick_vws);
+    
     g_object_unref(axis_position_vws->frame_spin_axis);
     g_object_unref(axis_position_vws->dropdown_axispos);
-    g_object_unref(axis_position_vws->spin_axis_thick);
-    g_object_unref(axis_position_vws->spin_axis_digit);
     free(axis_position_vws);
     return;
 };

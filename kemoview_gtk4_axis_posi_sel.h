@@ -24,7 +24,8 @@
 
 /* protytypes */
 
-GtkWidget * init_axis_position_button(struct kemoviewer_gl_type *kemo_gl,
-                                      int *iflag_lowerleft);
+GtkWidget * init_axis_position_button(struct kemoviewer_gl_type *kemo_gl);
+void set_axis_position_button(struct kemoviewer_gl_type *kemo_gl,
+                              GtkWidget *axis_position_button);
 
 #endif /* KEMOVIEW_GTK4_AXIS_POSI_SEL_*/

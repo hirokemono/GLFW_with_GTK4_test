@@ -21,14 +21,14 @@
 #include "view_modifier_glfw.h"
 
 #include "calypso_GTK4.h"
+#include "exp_spin_buttons_gtk4.h"
 #include "kemoview_gtk4_routines.h"
 #include "kemoview_gtk4_axis_posi_sel.h"
 
 struct axis_position_menu{
-    GtkWidget *dropdown_axispos;
-    GtkWidget *spin_axis_thick;
-    GtkWidget *spin_axis_digit;
+    struct exp_spin_views *axis_thick_vws;
     
+    GtkWidget *dropdown_axispos;
     GtkWidget *frame_spin_axis;
 };
 

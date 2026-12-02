@@ -39,7 +39,7 @@ static void change_exp_value_CB(GtkWidget *entry, gpointer user_data){
         printf("New value %f\n",       (updated*pow(10,current_digit)));
     };
     
-    draw_full_gl(kemo_gl);
+    draw_double_gl(kemo_gl);
 }
 
 static void change_exp_digit_CB(GtkWidget *entry, gpointer user_data){
@@ -61,7 +61,7 @@ static void change_exp_digit_CB(GtkWidget *entry, gpointer user_data){
         printf("New value %f\n", (current_value*pow(10,new_digit)));
     };
     
-    draw_full_gl(kemo_gl);
+    draw_triple_gl(kemo_gl);
 }
 
 
